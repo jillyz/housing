@@ -2,8 +2,25 @@
 (() => {
   'use strict';
   const model = window.EnquiryRuleDemo;
-  const headers = ['統一案件編號', '申請社宅', '申請人', '年齡(成年)', '年齡(65歲)', '設籍地', '連續設籍滿1年', '有無配偶', '配偶分戶', '未成年子女', '原住民', '有無養父母', '總所得', '每人每月平均所得', '租金分級', '動產'];
+  const headers = ['統一案件編號', '申請社宅', '申請人', '年齡(成年)', '年齡(65歲)', '設籍地', '連續設籍滿1年', '有無配偶', '配偶分戶', '未成年子女', '原住民', '有無養父母', '總所得', '每人每月平均所得', '租金分級', '動產', '自有住宅', '公同共有', '財產（不動產）', '不動產排除項目（原住民保留地、道路用地）'];
   const mark = value => value ? 'V' : '!';
+  const knownMark = value => value == null ? '' : mark(value);
+  function someProperty(properties, predicate) {
+    let unknown = false;
+    for (const property of properties) {
+      const result = predicate(property);
+      if (result === true) return true;
+      if (result !== false) unknown = true;
+    }
+    return unknown ? null : false;
+  }
+  function commonFullShare(property) {
+    if (property.common === false) return false;
+    const numerator = property.shareNumerator, denominator = property.shareDenominator;
+    const validShare = Number.isFinite(numerator) && Number.isFinite(denominator) && numerator > 0 && denominator > 0 && numerator <= denominator;
+    if (validShare && numerator !== denominator) return false;
+    return property.common === true && validShare ? true : null;
+  }
   function dateParts(value) {
     const match = /^(\d{4})[/-](\d{2})[/-](\d{2})$/.exec(value || '');
     if (!match) return null;
@@ -27,7 +44,7 @@
     const people = model.people(record);
     const applicant = people.find(p => p.key === record.applicant);
     const values = [record.id, record.housing, applicant.name];
-    if (!model.canView(record)) return [...values, ...Array(13).fill('')];
+    if (!model.canView(record)) return [...values, ...Array(headers.length - values.length).fill('')];
     const members = people.filter(p => record.declared.includes(p.key));
     const ages = members.map(p => ({ person: p, age: ageAt(p.birth, record.applicationDate) }));
     const minors = ages.filter(p => p.age !== null && p.age < 18).map(p => p.person);
@@ -41,7 +58,19 @@
     const spouse = model.spouseCheck(record);
     const children = ages.filter(p => p.age !== null && p.age < 18 && [p.person.father, p.person.mother, p.person.adoptiveFather, p.person.adoptiveMother].includes(applicant.name.trim()));
     const checks = model.assessment(record);
-    const verdict = key => checks ? mark(checks.find(c => c.key === key).pass) : '';
+    const verdict = key => {
+      const check = checks?.find(c => c.key === key);
+      return check && Number.isFinite(check.value) ? mark(check.pass) : '';
+    };
+    const properties = checks ? members.flatMap(p => p.properties) : null;
+    const housing = checks ? model.selfOwnedHousing(record) : null;
+    const ownedHousing = housing?.pass == null ? '' : housing.pass ? 2 : 1;
+    const common = properties ? someProperty(properties, commonFullShare) : null;
+    const excludedLand = properties ? someProperty(properties, property => {
+      if (!property?.type) return null;
+      if (!['土地', '田賦'].includes(property.type)) return false;
+      return property.landUse ? model.excludedProperty(property) : null;
+    }) : null;
     return [...values,
       agesKnown ? namedFlag(minors.length === 0, minors) : '',
       agesKnown ? namedFlag(seniors.length > 0, seniors) : '',
@@ -54,21 +83,21 @@
       members.map(p => `${p.name}：${mark(Boolean(p.adoptiveFather || p.adoptiveMother))}`).join('\n'),
       verdict('totalIncome'), verdict('monthlyIncome'),
       checks?.find(c => c.key === 'rentTier').value ? `第${checks.find(c => c.key === 'rentTier').value}級` : '',
-      verdict('movableValue')];
+      verdict('movableValue'), ownedHousing, common == null ? '' : common ? 1 : 2, verdict('propertyValue'), knownMark(excludedLand)];
   }
   function buildWorkbook(records, ExcelJS = window.ExcelJS) {
     if (!ExcelJS?.Workbook) throw new Error('Excel 匯出元件未載入，請重新整理後再試。');
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('查調案件', { views: [{ state: 'frozen', ySplit: 1 }] });
-    const widths = [23, 25, 13, 23, 21, 13, 19, 13, 13, 16, 26, 26, 14, 24, 14, 14];
+    const widths = [23, 25, 13, 23, 21, 13, 19, 13, 13, 16, 26, 26, 14, 24, 14, 14, 16, 16, 20, 42];
     sheet.columns = headers.map((header, i) => ({ header, width: widths[i] }));
     sheet.addRows(records.map(row));
-    sheet.autoFilter = { from: 'A1', to: `P${sheet.rowCount}` };
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: sheet.rowCount, column: headers.length } };
     sheet.eachRow((current, index) => {
       current.font = { name: '微軟正黑體', size: 11, color: { argb: 'FF253B43' } };
       current.alignment = { vertical: 'top', wrapText: true };
       const lines = Math.max(...current.values.slice(1).map(value => String(value ?? '').split('\n').length));
-      current.height = index === 1 ? 34 : Math.max(30, lines * 18 + 10);
+      current.height = index === 1 ? 44 : Math.max(30, lines * 18 + 10);
       current.eachCell({ includeEmpty: true }, cell => {
         cell.border = { bottom: { style: 'thin', color: { argb: 'FFDCE7E9' } } };
         if (index === 1) {

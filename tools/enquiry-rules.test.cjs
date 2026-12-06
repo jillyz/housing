@@ -92,7 +92,7 @@ test('養父註記在張忠政，輔助宣告在張大富；空白註記與來�
   const rows = [...family.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(m => m[1]).filter(row => row.includes('<td '));
   const elder = rows.find(row => row.includes('<td data-th="姓名">張大富</td>'));
   const applicant = rows.find(row => row.includes('<td data-th="姓名">張忠政</td>'));
-  assert.match(elder, /與申請人關係">養父/);
+  assert.match(elder, /與申請人關係">父親/);
   assert.match(elder, /rules-note-tag">輔助宣告/);
   assert.match(elder, /張忠政為張大富之輔助人/);
   assert.match(applicant, /養父：張大富/);
@@ -145,7 +145,9 @@ test('養父及社福資格沿用同一家庭基底，未成年子女逐一列�
     assert.match(elder, /身心障礙（輕度）/);
     assert.match(applicantRow, /中低收入戶/);
     assert.match(applicantRow, /平地原住民/);
-    assert.match(applicantRow, /育有未成年子女<ol class="rules-minor-children"><li>張曉雯<\/li><li>張曉晨<\/li><\/ol>/);
+    assert.deepEqual([...welfare.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(m => m[1]), ['姓名', '社福資格']);
+    assert.doesNotMatch(welfare, /已回傳|data-th="查調結果"|rules-minor-children/);
+    assert.match(applicantRow, /育有未成年子女 2 名：張曉雯、張曉晨/);
     assert.doesNotMatch(applicantRow, /身心障礙/);
   }
 });
@@ -199,7 +201,7 @@ test('兩戶以外的多列案件成員判為未完備，保留原名單並提�
   const extraBlock = family.match(/<div class="rules-household" id="otherCaseMembers">[\s\S]*?<\/table><\/div>/)[0];
   assert.deepEqual([...extraBlock.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]), ['姓名', '與申請人關係', '提醒']);
   assert.match(extraBlock, /<tr class="rules-member-row--declared">/);
-  assert.doesNotMatch(extraBlock, /身分證字號|生日|與戶長關係|父／養父|母／養母|個人記事|data-th="註記"/);
+  assert.doesNotMatch(extraBlock, /身分證字號|生日|與戶長關係|data-th="父母"|個人記事|data-th="註記"/);
   for (const cell of family.matchAll(/<td data-th="註記">([\s\S]*?)<\/td>/g)) assert.doesNotMatch(cell[1], /案件多列成員，須排除/);
   assert.match(extraBlock, /data-th="與申請人關係">女兒<\/td><td data-th="提醒"><span class="rules-unfilled">案件多列成員，須排除<\/span><\/td>/);
   assert.doesNotMatch(family, /申請人配偶戶籍（分戶）|其他案件成員（不在申請人戶及配偶戶）|多列成員，審查時需剔除/);
@@ -276,7 +278,7 @@ test('成員未齊的戶政表格保留八欄，未填列者僅提供姓名稱�
       assert.equal(row[1] === 'unlisted', row[2].includes('rules-unfilled'));
       const cells = [...row[2].matchAll(/<td data-th="([^"]+)">([\s\S]*?)<\/td>/g)];
       if (row[1] === 'unlisted') {
-        for (const cell of cells) if (!['姓名', '與申請人關係', '（稱謂）與戶長關係'].includes(cell[1])) assert.equal(cell[2], '');
+        for (const cell of cells) if (!['姓名', '與申請人關係', '與戶長關係'].includes(cell[1])) assert.equal(cell[2], '');
       } else {
         assert.ok(cells.find(cell => cell[1] === '身分證字號')[2]);
         assert.ok(cells.find(cell => cell[1] === '生日')[2]);
@@ -294,9 +296,32 @@ test('全部九案的完整狀態都有五類查調資料，還原入口只出�
   for (let n = 1; n <= 9; n++) {
     const { html } = setup(`${caseIds[n - 1]}`, n <= 4);
     for (const id of ['familyInfo', 'welfareInfo', 'incomeInfo', 'propertyInfo', 'movableInfo']) assert.ok(html.includes(`id="${id}"`));
-    for (const label of ['身分證字號', '生日', '父／養父', '母／養母', '註記']) assert.ok(html.includes(label));
+    for (const label of ['身分證字號', '生日', '父母', '註記']) assert.ok(html.includes(label));
     assert.equal(html.includes('還原成員未齊情境'), n <= 4);
   }
+});
+
+test('父母合併為一欄，六種來源身分逐行顯示；空值略過且姓名安全轉義', () => {
+  const { model, context, node } = setup('LB115B00000005');
+  const daughter = model.people(model.cases[4]).find(p => p.name === '張曉雯');
+  Object.assign(daughter, { father: ' 張忠政 ', mother: '劉欣慧', adoptiveFather: '養父甲', adoptiveMother: '養母乙', dualParent1: '雙親甲', dualParent2: '雙親乙' });
+  const cell = () => {
+    const family = node('detailBody').innerHTML.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
+    assert.doesNotMatch(family, /<th[^>]*>父／養父<|<th[^>]*>母／養母</);
+    assert.deepEqual([...family.matchAll(/<th scope="col">([\s\S]*?)<\/th>/g)].map(match => match[1].replaceAll('<br>', '')), ['姓名', '與申請人關係', '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記']);
+    const row = [...family.matchAll(/<tr class="rules-member-row--declared">([\s\S]*?)<\/tr>/g)].find(match => match[1].includes('data-th="姓名">張曉雯</td>'))[1];
+    return row.match(/<td data-th="父母">([\s\S]*?)<\/td>/)[1];
+  };
+  vm.runInContext(script, context);
+  assert.deepEqual([...cell().matchAll(/<span>(.*?)<\/span>/g)].map(match => match[1]), ['父：張忠政', '母：劉欣慧', '養父：養父甲', '養母：養母乙', '雙親一：雙親甲', '雙親二：雙親乙']);
+  Object.assign(daughter, { father: '', mother: '未登載', adoptiveFather: '無', adoptiveMother: undefined, dualParent1: '未提供', dualParent2: '無資料' });
+  vm.runInContext(script, context);
+  assert.equal(cell(), '<span class="rules-empty">未登載</span>');
+  const unknownRow = [...node('detailBody').innerHTML.matchAll(/<tr class="rules-member-row--declared">([\s\S]*?)<\/tr>/g)].find(match => match[1].includes('data-th="姓名">張曉雯</td>'))[1];
+  assert.doesNotMatch(unknownRow, /有養父母：是/);
+  daughter.dualParent1 = '<林&陳>';
+  vm.runInContext(script, context);
+  assert.equal(cell(), '<div class="rules-parent"><span>雙親一：&lt;林&amp;陳&gt;</span></div>');
 });
 
 test('其他成員的分戶配偶不會被延伸為必要成員', () => {
@@ -312,7 +337,13 @@ test('其他成員的分戶配偶不會被延伸為必要成員', () => {
 
 test('多筆記事及養父母都能獨立呈現，不以歷史記事判斷現有婚姻', () => {
   const marriage = setup('LA115A00000006');
-  assert.match(marriage.html, /查看 3 筆個人記事/);
+  assert.match(marriage.html, /查看 16 筆個人記事/);
+  const notes = marriage.model.people(marriage.model.cases[5]).find(person => person.key === 61).notes;
+  assert.equal(new Set(notes.map(note => note.type)).size, 16);
+  for (const note of notes) {
+    assert.ok(marriage.html.includes(`<strong>${note.type}</strong><p>${note.text}</p>`));
+    assert.doesNotMatch(note.text, /×|○|Ｏ/);
+  }
   assert.match(marriage.html, /申請人配偶姓名：<strong>劉欣慧/);
   const adoption = setup('LE115E00000008');
   assert.match(adoption.html, /有養父母：是/);
@@ -325,7 +356,7 @@ test('所得與財產加總一致，零筆財產明確呈現為查無紀錄', ()
   const { model, html } = setup('CH115D00000007');
   const totals = model.totals(model.cases[6]);
   assert.equal(totals.income, 216000);
-  assert.equal(totals.property, 0);
+  assert.equal(totals.property, 800000);
   assert.equal(totals.movable, 118802);
   assert.match(html, /3,000 元/);
   const single = setup('LB115B00000005');
@@ -341,7 +372,7 @@ test('案件與戶政分開呈現與申請人關係及與戶長關係', () => {
   const family = before.model.householdView(record).flatMap(h => h.members);
   assert.equal(family.find(p => p.key === 31).relation, '本人');
   assert.equal(family.find(p => p.key === 31).title, '長子');
-  assert.equal(family.find(p => p.key === 33).relation, '養父');
+  assert.equal(family.find(p => p.key === 33).relation, '父親');
   assert.equal(family.find(p => p.key === 33).title, '戶長');
   assert.equal(family.find(p => p.key === 34).relation, '女兒');
   assert.equal(family.find(p => p.key === 34).title, '長孫女');
@@ -350,13 +381,142 @@ test('案件與戶政分開呈現與申請人關係及與戶長關係', () => {
   const after = before.model.householdView(record, before.model.requiredKeys(record)).flatMap(h => h.members);
   assert.equal(after.find(p => p.key === 32).relation, '配偶');
   const adopted = before.model.cases[7];
-  assert.equal(before.model.relationship(adopted, 83), '養父');
+  assert.equal(before.model.relationship(adopted, 83), '父親');
   assert.equal(before.model.relationship(adopted, 82), '配偶');
   assert.equal(before.model.relationship(before.model.cases[8], 95), '兒子');
   const rendered = setup('CH115F00000003', true).html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
-  assert.match(rendered, /<th scope="col">與申請人關係<\/th>/);
-  assert.match(rendered, /<th scope="col">（稱謂）<br>與戶長關係<\/th>/);
+  assert.match(rendered, /<th scope="col">與申請人<br>關係<\/th>/);
+  assert.match(rendered, /<th scope="col">與戶長<br>關係<\/th>/);
+  assert.doesNotMatch(rendered, /（稱謂）/);
   assert.match(rendered, /<td data-th="與申請人關係">配偶<\/td>/);
+});
+
+test('案件成員與各戶籍表以本人配偶優先，保留其他成員原序、分戶及歷史名單', () => {
+  const section = (html, id) => html.match(new RegExp(`<section class="item" id="${id}"[\\s\\S]*?<\\/section>`))[0];
+  const names = html => [...html.matchAll(/<td data-th="姓名">([^<]+)/g)].map(match => match[1]);
+  const householdTables = html => [...section(html, 'familyInfo').matchAll(/<table[^>]*rules-personal-table[^>]*>[\s\S]*?<\/table>/g)].map(match => match[0]);
+  const completeNames = ['張忠政', '劉欣慧', '張大富', '張曉雯', '張曉晨'];
+  const same = setup('LB115B00000005');
+  assert.deepEqual(names(section(same.html, 'caseInfo')), completeNames);
+  assert.deepEqual(names(householdTables(same.html)[0]), [...completeNames, '陳OO', '廖OO']);
+  assert.deepEqual(Array.from(same.model.cases[4].households[0].members, p => p.name), ['張大富', '張忠政', '張曉雯', '劉欣慧', '張曉晨', '陳OO', '廖OO'], '不改寫原始戶籍順序');
+  for (const supplemented of [false, true]) {
+    const separate = setup('CH115F00000003', supplemented);
+    assert.deepEqual(names(section(separate.html, 'caseInfo')), supplemented ? completeNames : ['張忠政', '張大富', '張曉雯', '張曉晨']);
+    const tables = householdTables(separate.html);
+    assert.equal(tables.length, 2);
+    assert.deepEqual(names(tables[0]), ['張忠政', '張大富', '張曉雯', '陳OO', '廖OO']);
+    assert.deepEqual(names(tables[1]), ['劉欣慧', '張曉晨']);
+    if (!supplemented) assert.match(tables[1], /<tr class="rules-member-row--unlisted"><td data-th="姓名">劉欣慧<\/td>/);
+  }
+  const historical = setup('CH115F00000003', true, false, 'INQ-003');
+  assert.deepEqual(names(section(historical.html, 'caseInfo')), ['張忠政', '張大富', '張曉雯', '張曉晨']);
+});
+
+test('明細各區塊名單依案件成員共同順序排列，財產多筆依持有者連續呈現', () => {
+  const { model } = setup();
+  const section = (html, id) => html.match(new RegExp(`<section class="item" id="${id}"[\\s\\S]*?<\\/section>`))?.[0];
+  const names = (html, field = '姓名') => [...html.matchAll(new RegExp(`<td data-th="${field}">([^<]+)`, 'g'))].map(match => match[1]);
+  for (const record of model.cases.filter(r => model.canView(r))) {
+    const supplemented = !model.ready(record) && model.otherCaseMembers(record).length === 0;
+    const { html } = setup(record.id, supplemented);
+    const expected = names(section(html, 'caseInfo'));
+    for (const id of ['welfareInfo', 'incomeInfo', 'movableInfo', 'propertyInfo']) {
+      const block = section(html, id);
+      if (!block) continue;
+      const actual = names(block, id === 'propertyInfo' ? '持有者' : '姓名');
+      const grouped = expected.flatMap(name => actual.filter(value => value === name));
+      assert.deepEqual(actual, grouped, `${record.id} ${id} 須與案件成員同序`);
+    }
+    const householdTables = [...section(html, 'familyInfo').matchAll(/<table[^>]*rules-personal-table[^>]*>[\s\S]*?<\/table>/g)];
+    for (const table of householdTables) {
+      const actual = names(table[0]).filter(name => expected.includes(name));
+      assert.deepEqual(actual, expected.filter(name => actual.includes(name)), `${record.id} 各戶內的案件成員亦同序`);
+    }
+  }
+});
+
+test('直系初判僅顯示於戶政表，說明一次，兩個基準與無法判定者留白', () => {
+  const { model, html } = setup('LB115B00000005');
+  const record = model.cases[4];
+  const result = model.linealKinship(record);
+  assert.equal(result.get(record.applicant).status, 'not-applicable');
+  assert.equal(result.get(record.spouse).status, 'not-applicable');
+  assert.deepEqual(Array.from(result.get(53).via), ['申請人']);
+  assert.deepEqual(Array.from(result.get(54).via), ['申請人', '申請人配偶']);
+  assert.equal(result.get(55).status, 'related');
+  assert.equal(result.has(56), false, '未填列的寄居者不建立案件初判欄位');
+  const info = html.match(/<section class="item" id="caseInfo"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(info, /直系親屬初判/);
+  const family = html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
+  const cells = [...family.matchAll(/<td data-th="直系親屬初判">([\s\S]*?)<\/td>/g)].map(m => m[1]);
+  assert.equal(cells.length, 7);
+  assert.deepEqual(cells.slice(0, 2), ['', '']);
+  assert.ok(cells.slice(2, 5).every(cell => cell.includes('>是</span>')));
+  assert.deepEqual(cells.slice(5), ['', '']);
+  assert.ok(cells.every(cell => !/<button|<i|不適用|待確認/.test(cell)));
+  assert.equal((family.match(/直系親屬初判：依已回傳父母姓名比對/g) || []).length, 1);
+  assert.equal(model.status(record), '查調完成');
+});
+
+test('直系親屬可沿父母連結追溯祖孫，但不讀取未填列中間世代的隱藏資料', () => {
+  const { model } = setup('LB115B00000005');
+  const record = model.cases[4];
+  const elder = model.people(record).find(p => p.key === 53);
+  const grandparent = { key: 9001, name: '祖父甲', father: '', mother: '', adoptiveFather: '', adoptiveMother: '' };
+  const grandchild = { key: 9002, name: '孫子甲', father: '張曉晨', mother: '', adoptiveFather: '', adoptiveMother: '' };
+  record.households[0].members.push(grandparent, grandchild);
+  record.declared.push(grandparent.key, grandchild.key);
+  elder.father = grandparent.name;
+  const result = model.linealKinship(record);
+  assert.equal(result.get(grandparent.key).status, 'related');
+  assert.equal(result.get(grandchild.key).status, 'related');
+  const withoutIntermediate = record.declared.filter(key => key !== elder.key);
+  assert.equal(model.linealKinship(record, withoutIntermediate).get(grandparent.key).status, 'pending');
+});
+
+test('同父母的兄弟姊妹不誤判直系，同名父母候選保留待確認但畫面留白', () => {
+  const { model, context, node } = setup('LB115B00000005');
+  const record = model.cases[4];
+  const applicant = model.people(record).find(p => p.key === record.applicant);
+  const sibling = model.people(record).find(p => p.key === 56);
+  Object.assign(sibling, { father: applicant.father, mother: applicant.mother, adoptiveFather: applicant.adoptiveFather });
+  record.declared.push(sibling.key);
+  record.relationships[sibling.key] = '兄弟';
+  assert.equal(model.linealKinship(record).get(sibling.key).status, 'pending', '共同父母不構成由本人向上或向下的單一路徑');
+  const duplicate = model.people(record).find(p => p.key === 57);
+  duplicate.name = '張大富';
+  assert.equal(model.linealKinship(record).get(53).status, 'pending', '同名但不同人的父母候選不可任選');
+  vm.runInContext(script, context);
+  const family = node('detailBody').innerHTML.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
+  const elderRow = [...family.matchAll(/<tr class="rules-member-row--declared">([\s\S]*?)<\/tr>/g)].find(m => m[1].includes('data-th="與申請人關係">父親</td>'))[1];
+  assert.match(elderRow, /<td data-th="直系親屬初判"><\/td>/);
+  const siblingRow = [...family.matchAll(/<tr class="rules-member-row--declared">([\s\S]*?)<\/tr>/g)].find(m => m[1].includes('data-th="姓名">陳OO</td>'))[1];
+  assert.match(siblingRow, /<td data-th="直系親屬初判"><\/td>/);
+});
+
+test('配偶任一方可單獨符合，雙親一二亦可連結；多列者不額外查調或自動改狀態', () => {
+  const { model } = setup('LB115B00000005');
+  const record = model.cases[4];
+  const applicant = model.people(record).find(p => p.key === record.applicant);
+  const spouse = model.people(record).find(p => p.key === record.spouse);
+  applicant.adoptiveFather = '';
+  for (const field of ['father', 'mother', 'adoptiveFather', 'adoptiveMother', 'dualParent1', 'dualParent2']) {
+    const original = spouse[field];
+    spouse[field] = '張大富';
+    assert.deepEqual(Array.from(model.linealKinship(record).get(53).via), ['申請人配偶']);
+    spouse[field] = original;
+  }
+  const extra = model.cases[10];
+  const result = model.linealKinship(extra);
+  assert.equal(result.get(114).status, 'pending', '不使用多列者未查調的父母資料');
+  assert.equal(model.status(extra), '成員未完備');
+  assert.equal(model.assessment(extra), null);
+  const waiting = setup(extra.id);
+  const info = waiting.html.match(/<section class="item" id="caseInfo"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(info, /直系親屬初判/);
+  const family = waiting.html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(family, /不適用|>待確認<\/span>/);
 });
 
 test('人數依案件已列成員加胎兒數，未填列成員的胎兒不先計入', () => {
@@ -454,7 +614,7 @@ test('動產以參數利率換算本金，加中獎及其他所得且排除證�
 });
 
 test('不動產標記原住民保留地與道路用地，一般房屋為否', () => {
-  for (const [id, uses] of [['LA115A00000006', [false, true]], ['CH115D00000007', [true, true]]]) {
+  for (const [id, uses] of [['LA115A00000006', [false, true]], ['CH115D00000007', [true, false, true, false]]]) {
     const { html } = setup(id);
     const section = html.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
     const cells = [...section.matchAll(/<td data-th="原住民保留地、道路用地">([\s\S]*?)<\/td>/g)];
@@ -463,21 +623,49 @@ test('不動產標記原住民保留地與道路用地，一般房屋為否', ()
   }
 });
 
-test('不動產呈現九欄、兩位持有者，明細與初判總額一致', () => {
-  for (const [id, supplemented, expected] of [['CH115F00000003', true, 1200000], ['LA115A00000006', false, 7500000], ['CH115D00000007', false, 0]]) {
+test('不動產呈現十欄、持分分子分母與總面積，房屋顯示地址且總額一致', () => {
+  for (const [id, supplemented, expected] of [['CH115F00000003', true, 1200000], ['LA115A00000006', false, 7500000], ['CH115D00000007', false, 800000]]) {
     const { html, model } = setup(id, supplemented);
     const propertySection = html.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
     const propertyTable = propertySection.match(/<table[^>]*rules-property-table[^>]*>[\s\S]*?<\/table>/)[0];
     const headers = [...propertyTable.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(match => match[1]);
-    assert.deepEqual(headers, ['持有者', '類別', '地段地號建號／座落', '戶籍地', '持分比', '房地面積', '房地現值金額', '公同共有', '原住民保留地、道路用地']);
-    assert.equal((propertySection.match(/<td data-th="持有者">/g) || []).length, 2);
+    assert.deepEqual(headers, ['持有者', '類別', '地段地號建號／房屋座落', '戶籍地', '持分分子', '持分分母', '總面積', '公同共有', '原住民保留地、道路用地', '房地現值金額']);
+    assert.equal((propertySection.match(/<td data-th="持有者">/g) || []).length, id === 'CH115D00000007' ? 4 : 2);
     assert.match(propertySection, /張忠政/);
     assert.match(propertySection, /劉欣慧/);
-    assert.match(propertySection, /平方公尺/);
+    assert.match(propertySection, /㎡/);
+    assert.doesNotMatch(propertySection, /平方公尺/);
     assert.doesNotMatch(propertySection, /undefined|未提供/);
     assert.match(propertySection, /aria-label="是"/);
     assert.match(propertySection, /aria-label="否"/);
     const record = model.cases.find(c => c.id === id);
+    const rows = [...propertyTable.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(match => match[1]);
+    for (const person of model.people(record).filter(p => model.requiredKeys(record).includes(p.key))) {
+      for (const property of person.properties) {
+        const row = rows.find(content => content.includes(`data-th="持有者">${person.name}</td>`) && content.includes(`data-th="類別">${property.type}</td>`));
+        assert.ok(row, `${person.name} 的${property.type}應有明細`);
+        assert.ok(row.includes(`data-th="持分分子">${property.shareNumerator}</td>`));
+        assert.ok(row.includes(`data-th="持分分母">${property.shareDenominator}</td>`));
+        const areaCell = row.match(/<td data-th="總面積">([\s\S]*?)<\/td>/)[1];
+        assert.equal(areaCell.replace(/\s+/g, ''), `${new Intl.NumberFormat('zh-TW').format(property.totalArea)}㎡`);
+        const valueCell = row.match(/<td data-th="房地現值金額">([\s\S]*?)<\/td>/)[1];
+        const landUseCell = row.match(/<td data-th="原住民保留地、道路用地">([\s\S]*?)<\/td>/)[1];
+        if (model.excludedProperty(property)) {
+          assert.match(valueCell, />--<\/span>/);
+          assert.doesNotMatch(valueCell, /元|不納入價值計算/);
+          assert.match(landUseCell, /aria-label="是"[\s\S]*不納入價值計算/);
+        } else {
+          assert.equal(valueCell, `${new Intl.NumberFormat('zh-TW').format(property.value)} 元`);
+          assert.doesNotMatch(landUseCell, /不納入價值計算/);
+        }
+        if (property.type === '房屋') {
+          assert.match(property.location, /[市縣].+[區鄉鎮市].+(?:路|街).+號/);
+          assert.doesNotMatch(property.location, /地號|建號|／|\d{4,5}-\d{3,4}/);
+        } else {
+          assert.match(property.location, /段/);
+        }
+      }
+    }
     assert.equal(model.totals(record).property, expected);
     assert.equal(model.assessment(record, model.requiredKeys(record))[2].value, expected);
     assert.ok(propertySection.includes(new Intl.NumberFormat('zh-TW').format(expected) + ' 元'));
@@ -695,15 +883,19 @@ test('明細註記不顯示代碼，關係為本人，社福來源包含戶政�
   const { html } = setup('LA115A00000006');
   const family = html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(family, /代碼：|2003900001|2004900001|申請人本人/);
-  assert.match(family, /民國95年5月20日與陳美玲結婚/);
+  assert.match(family, /民國115年5月20日與陳怡君結婚/);
   assert.match(family, /data-th="與申請人關係">本人<\/td>/);
   assert.match(html, /社福資格（衛福部、戶政司）/);
 });
 
-test('自有住宅先依公告縣市篩選，排除土地與非住宅，不以申請人戶籍縣市替代範圍', () => {
+test('先逐間認定自有住宅再比對該住宅公告縣市，不以申請人戶籍縣市替代', () => {
   const { model } = setup();
   const result = holdings => model.selfOwnedHousing(housingCase(model, holdings));
-  assert.equal(result([{ cityCode: 'E', shareNumerator: 1, shareDenominator: 1, household: true }]).pass, true);
+  const outside = result([{ cityCode: 'E', shareNumerator: 1, shareDenominator: 1, household: true }]);
+  assert.equal(outside.ownedHousing, true);
+  assert.equal(outside.checks[0].met, true, '範圍外的完全持有仍顯示於第一階段');
+  assert.equal(outside.scopeMet, false);
+  assert.equal(outside.pass, true);
   assert.equal(result([{ type: '土地', household: true }]).pass, true);
   assert.equal(result([{ isResidential: false, household: true }]).pass, true);
   const record = housingCase(model, [{ shareNumerator: 1, shareDenominator: 1 }]);
@@ -713,11 +905,16 @@ test('自有住宅先依公告縣市篩選，排除土地與非住宅，不以�
   assert.equal(model.selfOwnedHousing(record).pass, true);
 });
 
-test('個別共有面積須大於40㎡，完全持有或戶籍設於住宅亦各自構成持有', () => {
+test('個別共有面積達40㎡含邊界，完全持有及設籍各自構成持有，小持分不送範圍比對', () => {
   const { model } = setup();
   const result = property => model.selfOwnedHousing(housingCase(model, [property]));
-  assert.equal(result({ totalArea: 159.6 }).checks[2].met, false);
-  assert.equal(result({ totalArea: 160 }).checks[2].met, false);
+  const small = result({ totalArea: 159.6 });
+  assert.equal(small.ownedHousing, false);
+  assert.equal(small.scopeMet, false);
+  assert.equal(small.checks[2].met, false);
+  assert.equal(small.pass, true, '公告範圍內的小持分且未設籍，不直接判為有住宅');
+  assert.equal(result({ totalArea: 160 }).checks[2].met, true);
+  assert.equal(result({ totalArea: 160 }).pass, false);
   assert.equal(result({ totalArea: 160.4 }).checks[2].met, true);
   assert.equal(result({ totalArea: 1, shareNumerator: 1, shareDenominator: 1 }).pass, false);
   assert.equal(result({ totalArea: 1, household: true }).pass, false);
@@ -726,17 +923,33 @@ test('個別共有面積須大於40㎡，完全持有或戶籍設於住宅亦各
 test('同一共有住宅跨家庭成員合計：面積40㎡含邊界，持分合計1亦構成持有', () => {
   const { model } = setup();
   const result = holdings => model.selfOwnedHousing(housingCase(model, holdings));
-  assert.equal(result([{ totalArea: 79.8 }, { owner: '張大富', totalArea: 79.8 }]).checks[4].met, false);
+  const belowForty = result([{ totalArea: 79.8 }, { owner: '張大富', totalArea: 79.8 }]);
+  assert.equal(belowForty.checks[3].met, false);
+  assert.equal(belowForty.pass, true, '同宅持分未滿全部、合計未滿40㎡且未設籍，資料完整即可判無');
+  assert.equal(result([{ totalArea: 79.8 }, { owner: '張大富', totalArea: 79.8, household: true }]).pass, false, '任一持有人設籍該住宅即判有');
+  assert.equal(result([{ totalArea: 79.8 }, { owner: '張大富', totalArea: undefined }]).pass, null, '缺少面積時仍保留待確認');
   const atForty = result([{}, { owner: '張大富' }]);
   assert.equal(atForty.pass, false);
   assert.ok(atForty.matches.some(match => match.rules.includes('家庭成員換算面積合計達 40㎡')));
   const full = result([{ totalArea: 10, shareDenominator: 2 }, { owner: '張大富', totalArea: 10, shareDenominator: 2 }]);
   assert.equal(full.pass, false);
   assert.ok(full.matches.some(match => match.rules.includes('家庭成員持分合計為 1')));
-  assert.equal(result([{}, { owner: '張大富', propertyId: 'OTHER-HOUSE' }]).checks[4].met, false);
-  assert.equal(result([{}, { owner: '張大富', cityCode: 'E' }]).checks[4].met, false);
-  assert.equal(result([{}, {}]).checks[4].met, false, '同一人重複回傳的持分不可累加');
-  assert.equal(result([{}, { owner: '陳OO' }]).checks[4].met, false, '未列為家庭成員的寄居者不併入');
+  assert.equal(result([{}, { owner: '張大富', propertyId: 'OTHER-HOUSE' }]).checks[3].met, false);
+  assert.equal(result([{}, { owner: '張大富', cityCode: 'E' }]).checks[3].met, false);
+  assert.equal(result([{}, { owner: '張大富', cityCode: undefined }]).pass, null, '可能同宅但缺縣市識別時，不遺漏家庭合計而誤判無');
+  assert.equal(result([{}, {}]).checks[3].met, false, '同一人重複回傳的持分不可累加');
+  assert.equal(result([{}, { owner: '陳OO' }]).checks[3].met, false, '未列為家庭成員的寄居者不併入');
+});
+
+test('公同共有住宅採個人潛在持分，原始持分為1不直接視為個人完全持有', () => {
+  const { model } = setup();
+  const result = property => model.selfOwnedHousing(housingCase(model, [{ common: true, shareNumerator: 1, shareDenominator: 1, ...property }]));
+  assert.equal(result({}).pass, null, '潛在持分不明時不推定有或無');
+  const small = result({ potentialShareNumerator: 1, potentialShareDenominator: 4 });
+  assert.equal(small.pass, true);
+  assert.equal(small.checks[0].met, false);
+  assert.equal(result({ potentialShareNumerator: 1, potentialShareDenominator: 2 }).checks[2].met, true);
+  assert.equal(result({ potentialShareNumerator: 1, potentialShareDenominator: 1 }).checks[0].met, true);
 });
 
 test('未完成或資料不齊不推定無住宅，無財產及可確認的無持有才顯示符合', () => {
@@ -744,16 +957,19 @@ test('未完成或資料不齊不推定無住宅，無財產及可確認的無�
   assert.equal(model.selfOwnedHousing(model.cases[0]), null);
   assert.equal(model.selfOwnedHousing(model.cases[9]), null);
   assert.equal(model.selfOwnedHousing(housingCase(model, [])).pass, true);
-  assert.equal(model.selfOwnedHousing(housingCase(model, [{ totalArea: undefined }])).pass, false, '已確認在公告範圍有住宅，面積缺值不改變第一項命中結果');
-  assert.equal(model.selfOwnedHousing(housingCase(model, [{ cityCode: undefined }])).pass, null);
+  assert.equal(model.selfOwnedHousing(housingCase(model, [{ totalArea: undefined }])).pass, null, '僅知範圍內有住宅，缺面積不可直接判有或無');
+  assert.equal(model.selfOwnedHousing(housingCase(model, [{ totalArea: undefined, household: true }])).pass, false, '已確認設籍持有住宅時可判有，不受另一項缺面積影響');
+  assert.equal(model.selfOwnedHousing(housingCase(model, [{ cityCode: undefined, shareDenominator: 1 }])).pass, null);
+  assert.equal(model.selfOwnedHousing(housingCase(model, [{ cityCode: undefined }])).pass, true, '已確認不構成自有住宅，不因缺縣市而轉為待確認');
   model.parameters.selfOwnedHousing.cityCodes = [];
-  assert.equal(model.selfOwnedHousing(housingCase(model, [])).pass, null);
+  assert.equal(model.selfOwnedHousing(housingCase(model, [])).pass, true, '無自有住宅不需公告範圍即可判符合');
+  assert.equal(model.selfOwnedHousing(housingCase(model, [{ shareDenominator: 1 }])).pass, null, '已認定持有住宅但缺公告範圍時不可判無');
 });
 
-test('原住民保留地及道路用地不計入不動產金額、初判與住宅判斷', () => {
+test('原住民保留地及道路土地排除價值，住宅不套用土地價值排除', () => {
   const { model } = setup();
   for (const landUse of ['原住民保留地', '道路用地']) {
-    const record = housingCase(model, [{ landUse, value: 9000000, shareDenominator: 1, household: true }]);
+    const record = housingCase(model, [{ type: '土地', landUse, value: 9000000, shareDenominator: 1, household: true }]);
     assert.equal(model.totals(record).property, 0);
     assert.equal(model.assessment(record)[2].pass, true);
     const result = model.selfOwnedHousing(record);
@@ -762,24 +978,28 @@ test('原住民保留地及道路用地不計入不動產金額、初判與住�
     model.people(record).find(person => person.name === '張忠政').properties[0].landUse = '一般用地';
     assert.equal(model.totals(record).property, 9000000);
     assert.equal(model.assessment(record)[2].pass, false);
-    assert.equal(model.selfOwnedHousing(record).pass, false);
+    assert.equal(model.selfOwnedHousing(record).pass, true, '一般土地也不直接視為住宅');
+    const housing = housingCase(model, [{ landUse, value: 9000000, shareDenominator: 1 }]);
+    assert.equal(model.totals(housing).property, 9000000, '住宅不因土地用途文字而排除金額');
+    assert.equal(model.selfOwnedHousing(housing).pass, false, '住宅不得套用土地價值排除而誤判無住宅');
   }
-  const mixed = housingCase(model, [{ value: 100 }, { owner: '張大富', value: 9000000, landUse: '道路用地' }]);
+  const mixed = housingCase(model, [{ value: 100 }, { owner: '張大富', type: '土地', value: 9000000, landUse: '道路用地' }]);
   assert.equal(model.totals(mixed).property, 100);
-  assert.equal(model.selfOwnedHousing(mixed).checks[4].met, false, '排除的持分與面積不併入家庭共有');
-  assert.equal(model.selfOwnedHousing(mixed).pass, false, '未排除的住宅仍命中第一項');
+  assert.equal(model.selfOwnedHousing(mixed).checks[3].met, false, '排除的持分與面積不併入家庭共有');
+  assert.equal(model.selfOwnedHousing(mixed).pass, true, '剩餘單一小持分且未設籍，符合無自有住宅例外');
 });
 
-test('排除財產仍可查看原金額，明細標示不納入計算且列表初判同步扣除', () => {
+test('排除財產在用地勾號旁標示不納入價值計算，最後一欄隱藏金額且初判同步扣除', () => {
   const { html, model } = setup('CH115D00000007');
   const section = html.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
-  assert.match(section, /180,000 元/);
-  assert.match(section, /320,000 元/);
-  assert.equal((section.match(/<small class="rules-empty ms-2">不納入計算<\/small>/g) || []).length, 2);
-  assert.match(section, /納入計算不動產總額<strong>0 元<\/strong>/);
+  assert.doesNotMatch(section, /180,000 元|320,000 元/);
+  assert.equal((section.match(/<small class="rules-empty ms-2">不納入價值計算<\/small>/g) || []).length, 2);
+  assert.equal((section.match(/<td data-th="房地現值金額"><span class="rules-empty">--<\/span><\/td>/g) || []).length, 2);
+  assert.equal(model.people(model.cases[6]).flatMap(person => person.properties).reduce((sum, property) => sum + property.value, 0), 1300000, '原始金額保留於資料中');
+  assert.match(section, /納入計算不動產總額<strong>800,000 元<\/strong>/);
   const list = setup('', false, true).html;
-  assert.equal(model.assessment(model.cases[6])[2].value, 0);
-  assert.match(list, /不動產價值：0 元，未超標/);
+  assert.equal(model.assessment(model.cases[6])[2].value, 800000);
+  assert.match(list, /不動產價值：800,000 元，未超標/);
 });
 
 test('不動產明細顯示獨立的無持有自有住宅結果，含個人與家庭40㎡邊界情境', () => {
@@ -788,53 +1008,101 @@ test('不動產明細顯示獨立的無持有自有住宅結果，含個人與�
     const { html, model } = setup(id);
     const result = model.selfOwnedHousing(model.cases.find(record => record.id === id));
     assert.equal(result.pass, pass, id);
-    const block = html.match(/<div class="rules-housing-summary mb-4" id="selfOwnedHousingResult">[\s\S]*?<\/dl><\/div>/)[0];
+    const block = html.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
     assert.match(block, /無持有自有住宅/);
-    assert.match(block, /aria-label="查看公告範圍縣市"/);
-    assert.match(block, /<li>臺北市<\/li><li>新北市<\/li>/);
+    assert.match(block, /<span class="rules-housing-cities">\(臺北市、新北市\)<\/span>/);
     assert.ok(block.includes(pass ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'));
     assert.ok(block.indexOf('無持有自有住宅：</strong>') < block.indexOf('rules-housing-verdict'));
   }
 });
 
-test('結果優先顯示、五項規則完整保留名稱並以卡片標示是或否，下方為財產明細', () => {
+test('恢復四張住宅指標卡，依完全持有、個別面積、設籍、同宅家庭合計排序，公告範圍另列', () => {
   const labels = [
-    '於公告範圍縣市有自有住宅',
     '完全持有住宅(持分為1)',
-    '個別持有共有住宅面積>40㎡',
+    '個別持有共有住宅面積≥40㎡',
     '戶籍設於持有住宅地址',
     '多名家庭成員持有同一共有住宅:持分合計為1(完全持有)或換算面積≥40㎡'
   ];
   const expected = {
-    'LB115B00000005': [false, false, false, false, false],
-    'LA115A00000006': [true, true, false, true, false],
-    'LE115E00000008': [true, false, false, false, true],
-    'LF115F00000009': [true, false, false, false, false]
+    'LB115B00000005': [false, false, false, false],
+    'LA115A00000006': [true, false, true, false],
+    'CH115D00000007': [true, false, false, false],
+    'LE115E00000008': [false, false, false, true],
+    'LF115F00000009': [false, true, false, false]
   };
   for (const [id, flags] of Object.entries(expected)) {
     const { html, model } = setup(id);
     const result = model.selfOwnedHousing(model.cases.find(record => record.id === id));
-    assert.deepEqual(Array.from(result.checks, check => check.met), flags);
-    assert.deepEqual(Array.from(result.checks, check => check.label), labels);
-    const summary = html.match(/<div class="rules-housing-summary mb-4" id="selfOwnedHousingResult">[\s\S]*?<\/dl><\/div>/)[0];
-    const answers = [...summary.matchAll(/<dd class="rules-housing-answer[^"]*">(是|否)<\/dd>/g)].map(match => match[1]);
-    assert.deepEqual(answers, flags.map(flag => flag ? '是' : '否'));
-    const highlighted = [...summary.matchAll(/class="rules-housing-check( is-hit)?" data-housing-check="\d"/g)].map(match => Boolean(match[1]));
-    assert.deepEqual(highlighted, flags, '包含第一項在內，符合的條件均標紅');
-    const shownLabels = [...summary.matchAll(/<span class="rules-housing-label">(.*?)<\/span>/g)].map(match => match[1].replaceAll('&gt;', '>'));
+    const summary = html.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
+    const cards = summary.match(/<dl class="rules-housing-checks"[\s\S]*?<\/dl>/)[0];
+    const shownLabels = [...cards.matchAll(/<span class="rules-housing-label">(.*?)<\/span>/g)].map(match => match[1].replaceAll('&gt;', '>'));
     assert.deepEqual(shownLabels, labels, '畫面完整顯示使用者提供的名稱');
-    assert.equal(result.pass, !flags.some(Boolean), '五項條件任一為是即不符合無自有住宅');
-    assert.ok(summary.indexOf('rules-housing-conclusion') < summary.indexOf('持有住宅五項判斷規則'));
-    assert.equal((summary.match(/data-housing-check=/g) || []).length, 5);
-    assert.match(summary, /<details class="rules-housing-scope">/);
-    assert.doesNotMatch(summary, /公告範圍縣市：/);
+    const answers = [...cards.matchAll(/<dd class="rules-housing-answer[^"]*">(是|否)<\/dd>/g)].map(match => match[1]);
+    assert.deepEqual(answers, flags.map(flag => flag ? '是' : '否'));
+    assert.deepEqual([...cards.matchAll(/class="rules-housing-check( is-hit)?" data-housing-check="\d"/g)].map(match => Boolean(match[1])), flags);
+    assert.ok(summary.indexOf('rules-housing-conclusion') < summary.indexOf('data-housing-stage="1"'));
+    assert.ok(summary.indexOf('data-housing-stage="1"') < summary.indexOf('rules-housing-checks'));
+    assert.ok(summary.indexOf('rules-housing-checks') < summary.indexOf('data-housing-stage="2"'));
+    if (id !== 'LB115B00000005') assert.ok(summary.indexOf('rules-housing-checks') < summary.indexOf('rules-property-table'));
+    else assert.match(summary, /<strong class="rules-housing-stage-answer">不適用<\/strong>/);
+    assert.equal(result.ownedHousing, flags.some(Boolean));
+    assert.match(summary, new RegExp(`1\\. 是否有自有住宅：</strong><strong class="rules-housing-stage-answer ${result.ownedHousing ? 'is-yes' : 'is-no'}">${result.ownedHousing ? '是' : '否'}</strong>`));
+    if (result.ownedHousing) assert.match(summary, new RegExp(`2\\. 自有住宅是否位於公告範圍內：</span><strong class="rules-housing-stage-answer ${result.scopeMet ? 'is-yes' : 'is-no'}">${result.scopeMet ? '是' : '否'}</strong><span class="rules-housing-cities">\\(臺北市、新北市\\)</span>`));
+    assert.doesNotMatch(summary, /<details class="rules-housing-scope">|查看公告範圍縣市/);
+    assert.doesNotMatch(summary, /rules-housing-audit|rules-housing-definition|住宅／持有人|① 符合自有住宅定義/);
     assert.doesNotMatch(html, />不動產明細<\/h3>/);
-    if (id !== 'LB115B00000005') assert.ok(html.indexOf('rules-housing-checks') < html.indexOf('rules-property-table'));
   }
   const { model } = setup();
-  const pending = model.selfOwnedHousing(housingCase(model, [{ cityCode: undefined }]));
+  const pending = model.selfOwnedHousing(housingCase(model, [{ cityCode: undefined, shareDenominator: 1 }]));
   assert.equal(pending.pass, null);
-  assert.ok(pending.checks.every(check => check.met === null), '無法判斷時不以否代替');
+  assert.equal(pending.ownedHousing, true, '住宅已認定，缺縣市只影響第二階段');
+  assert.equal(pending.scopeMet, null);
+  assert.equal(pending.checks[0].met, true);
+});
+
+test('住宅指標未知不當成否，已知範圍外不誤判不符，財產位置安全轉義', () => {
+  const { model, context, node } = setup('LB115B00000005');
+  const record = model.cases[4];
+  const applicant = model.people(record).find(person => person.key === record.applicant);
+  const property = { type: '房屋', propertyId: 'PENDING', cityCode: 'F', isResidential: true, shareNumerator: 1, shareDenominator: 4, totalArea: undefined, household: false, value: 100, location: '<img src=x onerror=alert(1)>' };
+  applicant.properties = [property];
+  const renderHousing = () => {
+    vm.runInContext(script, context);
+    return node('detailBody').innerHTML.match(/<section class="item" id="propertyInfo"[\s\S]*?<\/section>/)[0];
+  };
+  let section = renderHousing();
+  assert.equal(model.selfOwnedHousing(record).pass, null);
+  assert.match(section, /無持有自有住宅：<\/strong><span class="rules-housing-verdict"><span class="rules-empty">待確認/);
+  assert.match(section, /data-housing-check="2">[\s\S]*?<dd class="rules-housing-answer">待確認/);
+  assert.match(section, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(section, /<img src=x/);
+  property.cityCode = 'D';
+  section = renderHousing();
+  assert.equal(model.selfOwnedHousing(record).pass, true);
+  assert.match(section, /無持有自有住宅：符合/);
+  assert.match(section, /2\. 自有住宅是否位於公告範圍內：<\/span><strong class="rules-housing-stage-answer is-no">否/);
+});
+
+test('不同住宅不交叉套用：範圍外完全持有加範圍內小持分仍符合，調換縣市則不符', () => {
+  const { model, html } = setup('CH115D00000007');
+  const sample = model.selfOwnedHousing(model.cases[6]);
+  assert.equal(sample.ownedHousing, true);
+  assert.equal(sample.scopeMet, false);
+  assert.equal(sample.pass, true);
+  assert.match(html, /1\. 是否有自有住宅：<\/strong><strong class="rules-housing-stage-answer is-yes">是/);
+  assert.match(html, /2\. 自有住宅是否位於公告範圍內：<\/span><strong class="rules-housing-stage-answer is-no">否/);
+  const record = housingCase(model, [
+    { cityCode: 'D', propertyId: 'OUTSIDE', shareDenominator: 1 },
+    { cityCode: 'F', propertyId: 'INSIDE' }
+  ]);
+  assert.equal(model.selfOwnedHousing(record).pass, true);
+  const properties = model.people(record).find(person => person.key === record.applicant).properties;
+  properties[0].cityCode = 'F'; properties[1].cityCode = 'D';
+  assert.equal(model.selfOwnedHousing(record).pass, false);
+  properties[0].cityCode = 'D'; properties[1].totalArea = undefined;
+  assert.equal(model.selfOwnedHousing(record).pass, true, '未知資料明確只在範圍外，不妨礙範圍內判斷');
+  properties[1].cityCode = 'F';
+  assert.equal(model.selfOwnedHousing(record).pass, null, '範圍內面積不足時才待確認');
 });
 
 test('戶籍設於持有住宅地址即有自有住宅，不需同時滿足完全持有或面積門檻', () => {
@@ -842,9 +1110,9 @@ test('戶籍設於持有住宅地址即有自有住宅，不需同時滿足完�
   const record = housingCase(model, [{ household: true, totalArea: 1 }]);
   const result = model.selfOwnedHousing(record);
   assert.equal(result.pass, false);
-  assert.deepEqual(Array.from(result.checks, check => check.met), [true, false, false, true, false]);
+  assert.deepEqual(Array.from(result.checks, check => check.met), [false, true, false, false]);
   model.people(record).find(person => person.key === record.applicant).properties[0].household = false;
-  assert.equal(model.selfOwnedHousing(record).pass, false, '戶籍條件改為否，公告範圍有住宅仍判定持有');
+  assert.equal(model.selfOwnedHousing(record).pass, true, '戶籍條件改為否，單一小持分可適用無住宅例外');
 });
 
 test('列表新增無自有住宅置於不動產價值左邊，與各案明細結果一致', () => {

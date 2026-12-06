@@ -4,13 +4,19 @@
   const model = window.EnquiryRuleDemo;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const emptyText = value => `<span class="rules-empty">${escape(value)}</span>`;
-  const personalValue = value => !value || ['未登載', '未提供', '無資料'].includes(value) ? emptyText(value || '無資料') : escape(value);
-  const headerText = value => value === '（稱謂）與戶長關係' ? '（稱謂）<br>與戶長關係' : escape(value);
+  const hasParentName = name => typeof name === 'string' && name.trim() && !['未登載', '未提供', '無資料', '無'].includes(name.trim());
   const amount = value => new Intl.NumberFormat('zh-TW').format(value);
   const badge = (text, state = '') => `<span class="rules-status ${state}">${escape(text)}</span>`;
   const relationCell = value => value === '未填列' ? '<span class="rules-unfilled">未填列</span>' : escape(value);
   const propertyBoolean = value => typeof value !== 'boolean' ? emptyText('未提供') : `<span class="rules-property-boolean ${value ? 'text-success' : 'rules-property-no'}" role="img" aria-label="${value ? '是' : '否'}" title="${value ? '是' : '否'}"><i class="fa-solid ${value ? 'fa-circle-check' : 'fa-circle-xmark'}" aria-hidden="true"></i></span>`;
-  const table = (headers, rows, caption, className = '', rowClass = () => '') => `<table class="table table-list table-rwd rules-table ${className}"><caption class="visually-hidden">${escape(caption)}</caption><thead><tr>${headers.map(h => `<th scope="col">${headerText(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((row, rowIndex) => `<tr${rowClass(rowIndex) ? ` class="${escape(rowClass(rowIndex))}"` : ''}>${row.map((cell, index) => `<td data-th="${escape(headers[index])}">${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="text-center py-4 rules-empty">無資料</td></tr>`}</tbody></table>`;
+  const table = (headers, rows, caption, className = '', rowClass = () => '', formatHeader = escape) => `<table class="table table-list table-rwd rules-table ${className}"><caption class="visually-hidden">${escape(caption)}</caption><thead><tr>${headers.map(h => `<th scope="col">${formatHeader(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((row, rowIndex) => `<tr${rowClass(rowIndex) ? ` class="${escape(rowClass(rowIndex))}"` : ''}>${row.map((cell, index) => `<td data-th="${escape(headers[index])}">${cell}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="text-center py-4 rules-empty">無資料</td></tr>`}</tbody></table>`;
+  const orderMembers = (record, members) => {
+    const positions = new Map(model.people(record).map((person, index) => [person.key, index + 2]));
+    positions.set(record.applicant, 0);
+    positions.set(record.spouse, 1);
+    const priority = person => positions.get(person.key) ?? Number.MAX_SAFE_INTEGER;
+    return [...members].sort((a, b) => priority(a) - priority(b));
+  };
   const section = (id, title, body) => `<section class="item" id="${id}" aria-labelledby="${id}Title"><div class="collapse-wrap position-relative"><h2 class="collapse-title" id="${id}Title"><span class="text">${escape(title)}</span></h2><a href="#${id}Body" class="collapse-btn stretched-link" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="${id}Body" aria-label="展開或收合${escape(title)}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a></div><div class="collapse show" id="${id}Body"><div class="body">${body}</div></div></section>`;
   const fields = items => `<dl class="rules-meta">${items.map(([name, value, wide]) => `<div${wide ? ' class="rules-meta-wide"' : ''}><dt>${escape(name)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
   const steps = complete => `<ol class="rules-steps" aria-label="查調流程"><li class="rules-step ${complete ? 'done' : 'current'}" ${complete ? '' : 'aria-current="step"'}><span class="rules-step-number">1</span><div><strong>確認案件成員</strong><small>${complete ? '成員及申請人配偶已核對齊全' : '比對全戶戶籍與申請人配偶'}</small></div></li><li class="rules-step ${complete ? 'current' : ''}" ${complete ? 'aria-current="step"' : ''}><span class="rules-step-number">2</span><div><strong>完整資料查調</strong><small>${complete ? '個人資料、社福、所得及財產已回傳' : '待成員齊全後才可查調'}</small></div></li></ol>`;
@@ -217,13 +223,14 @@
       return;
     }
     const declared = [...historyState.selected.declared];
+    const kinship = model.linealKinship(record, declared);
     const population = model.population(record, declared);
     const supplemented = !model.ready(record) && model.ready(record, declared);
     const complete = model.ready(record, declared);
     const missing = model.missing(record, declared);
     const applicant = model.people(record).find(p => p.key === record.applicant);
     const spouse = model.spouseCheck(record, declared);
-    const otherMembers = model.otherCaseMembers(record, declared);
+    const otherMembers = orderMembers(record, model.otherCaseMembers(record, declared));
     const memberIssues = [missing.length ? `尚有 ${missing.length} 位成員待補齊` : '', otherMembers.length ? `有 ${otherMembers.length} 位多列成員待排除` : ''].filter(Boolean);
     const status = document.getElementById('detailStatus');
     status.innerHTML = complete ? badge('查調完成') : badge('成員未完備', 'pending');
@@ -233,22 +240,26 @@
       : `<div class="rules-warning" role="status"><h2>${memberIssues.join('；') || '案件成員待確認'}</h2><ul>${missing.map(p => `<li>${escape(p.name)}${p.key === record.spouse ? '（申請人配偶）' : '（家庭成員）'}：待補齊</li>`).join('')}${otherMembers.map(p => `<li>${escape(p.name)}（多列案件成員）：待排除</li>`).join('')}</ul></div>`;
     const overview = fields([['統一案件編號', record.id], ['申請人', applicant.name], ['申請時間', '2026/11/18 09:30'], ['查調基準日', '2026/11/18'], ['申請社宅', record.housing], ['申請房型', record.roomType], ['社宅所在縣市行政區', `${model.cityNames[record.cityCode] || record.cityCode}${record.housingDistrict}`], ['權責機關', record.agency]])
       + `<h3 class="rules-members-heading">案件成員</h3><p class="rules-population">總人數：<strong>${population.total} 人</strong>（含胎兒）</p>`
-      + table(['姓名', '與申請人關係', '身分證字號', '是否同意授權查調'], model.people(record).filter(p => declared.includes(p.key)).map(p => [escape(p.name) + (p.fetus ? `<small class="rules-muted d-block">胎兒 ${p.fetus} 人</small>` : ''), relationCell(model.relationship(record, p.key, declared)), escape(p.idNumber), (record.authorizations.find(a => a.key === p.key)?.consent === true || supplemented && !record.declared.includes(p.key)) ? '<span class="text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>是</span>' : '否']), '案件成員與申請人關係及授權查調狀態');
+      + table(['姓名', '與申請人關係', '身分證字號', '是否同意授權查調'], orderMembers(record, model.people(record).filter(p => declared.includes(p.key))).map(p => [escape(p.name) + (p.fetus ? `<small class="rules-muted d-block">胎兒 ${p.fetus} 人</small>` : ''), relationCell(model.relationship(record, p.key, declared)), escape(p.idNumber), (record.authorizations.find(a => a.key === p.key)?.consent === true || supplemented && !record.declared.includes(p.key)) ? '<span class="text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>是</span>' : '否']), '案件成員與申請人關係及授權查調狀態');
     const family = `<div class="rules-scope mb-4">申請人婚姻狀況：<strong>${escape(record.marriage)}</strong>${spouse ? `　｜　申請人配偶姓名：<strong>${escape(spouse.name)}</strong>（${spouse.separate ? '分戶' : '同戶'}）　｜　${spouse.member ? '配偶已填列' : relationCell('未填列')}` : ''}</div>`
-      + model.householdView(record, declared).map(h => `<div class="rules-household"><h3>${escape(h.label)}</h3>${personalTable(h.members)}</div>`).join('')
+      //+ '<p class="rules-muted mb-3">直系親屬初判：依已回傳父母姓名比對，符合申請人或配偶任一方的直系關係即顯示「是」；本人、配偶及無法判定者留白。</p>'
+      + model.householdView(record, declared).map(h => `<div class="rules-household"><h3>${escape(h.label)}</h3>${personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
       + (otherMembers.length ? `<div class="rules-household" id="otherCaseMembers"><h3>非申請人戶、非配偶戶</h3>${table(['姓名', '與申請人關係', '提醒'], otherMembers.map(p => [escape(p.name), relationCell(p.relation), '<span class="rules-unfilled">案件多列成員，須排除</span>']), '非申請人戶、非配偶戶的案件成員', 'rules-other-members-table', () => 'rules-member-row--declared')}</div>` : '');
     const summary = section('enquirySummary', '查調結果', comparison(record, declared));
     let html = `${steps(complete)}${notices}${section('caseInfo', '案件資料', overview)}${summary}${section('familyInfo', '家庭成員／共居者（戶政司）', family)}`;
     if (complete) {
-      const members = model.people(record).filter(p => model.requiredKeys(record).includes(p.key));
+      const members = orderMembers(record, model.people(record).filter(p => model.requiredKeys(record).includes(p.key)));
       const totals = model.totals(record);
       const serviceLinks = [['familyInfo', '個人資料'], ['welfareInfo', '社福資格'], ['incomeInfo', '所得'], ['propertyInfo', '不動產'], ['movableInfo', '動產']];
       const serviceSummary = `<div class="rules-service-summary mt-4">${serviceLinks.map(([id, name]) => `<a href="#${id}">${name}<small>查調完成</small></a>`).join('')}</div>`;
       html = `${steps(complete)}${notices}${section('caseInfo', '案件資料', overview)}${section('enquirySummary', '查調結果', comparison(record, declared) + serviceSummary)}${section('familyInfo', '家庭成員／共居者（戶政司）', family)}`;
-      html += section('welfareInfo', '社福資格（衛福部、戶政司）', table(['姓名', '社福資格', '查調結果'], members.map(p => [escape(p.name), p.welfare.length ? `<ul class="mb-0 ps-3">${p.welfare.map(w => `<li>${escape(w)}${w === '育有未成年子女' && p.minorChildren?.length ? `<ol class="rules-minor-children">${p.minorChildren.map(name => `<li>${escape(name)}</li>`).join('')}</ol>` : ''}</li>`).join('')}</ul>` : emptyText('無符合之社福資格紀錄'), badge('已回傳')]), '案件成員社福資格'));
+      html += section('welfareInfo', '社福資格（衛福部、戶政司）', table(['姓名', '社福資格'], members.map(p => [escape(p.name), p.welfare.length ? `<ul class="mb-0 ps-3">${p.welfare.map(w => `<li>${w === '育有未成年子女' && p.minorChildren?.length ? `${escape(w)} ${p.minorChildren.length} 名：${p.minorChildren.map(escape).join('、')}` : escape(w)}</li>`).join('')}</ul>` : emptyText('無符合之社福資格紀錄')]), '案件成員社福資格', 'rules-welfare-table'));
       html += section('incomeInfo', '所得（財政部）', `<p class="rules-muted">所得年度：114 年度（2025 年）；總人數：${population.total} 人（含胎兒）。</p><p class="rules-muted">所得查調年度依查調基準日判定：4 月 28 日前採前二年度所得；4 月 28 日起（含當日）採前一年度所得。</p>` + table(['姓名', '所得年度', '年所得合計'], members.map(p => [escape(p.name), '114 年度', `${amount(p.income)} 元`]), '案件成員年所得') + `<div class="rules-total">全案年所得合計<strong>${amount(totals.income)} 元</strong><div class="mt-2">每人每月平均所得<strong>${amount(Math.round(totals.income / 12 / population.total))} 元</strong></div><div class="rules-muted mt-2">年所得合計 ÷ 12 個月 ÷ 總人數（含胎兒）</div></div>`);
-      const properties = members.flatMap(p => p.properties.map(a => [escape(p.name), escape(a.type), escape(a.location), propertyBoolean(a.household), escape(a.share), escape(a.area), `${amount(a.value)} 元${model.excludedProperty(a) ? '<small class="rules-empty ms-2">不納入計算</small>' : ''}`, propertyBoolean(a.common), propertyBoolean(model.excludedProperty(a))]));
-      html += section('propertyInfo', '不動產（地政司）', housingResult(record, declared) + (properties.length ? '<div class="rules-property-scroll">' + table(['持有者', '類別', '地段地號建號／座落', '戶籍地', '持分比', '房地面積', '房地現值金額', '公同共有', '原住民保留地、道路用地'], properties, '案件成員不動產明細', 'rules-property-table') + `</div><div class="rules-total">納入計算不動產總額<strong>${amount(totals.property)} 元</strong></div>` : '<p class="mb-0 rules-empty">查調完成，全案成員均無不動產紀錄（合計 0 元）。</p>'));
+      const properties = members.flatMap(p => p.properties.map(a => {
+        const excluded = model.excludedProperty(a);
+        return [escape(p.name), escape(a.type), escape(a.location), propertyBoolean(a.household), Number.isFinite(a.shareNumerator) ? escape(a.shareNumerator) : emptyText('未提供'), Number.isFinite(a.shareDenominator) ? escape(a.shareDenominator) : emptyText('未提供'), Number.isFinite(a.totalArea) ? `${amount(a.totalArea)} ㎡` : emptyText('未提供'), propertyBoolean(a.common), `${propertyBoolean(excluded)}${excluded ? '<small class="rules-empty ms-2">不納入價值計算</small>' : ''}`, excluded ? emptyText('--') : `${amount(a.value)} 元`];
+      }));
+      html += section('propertyInfo', '不動產（地政司）', housingResult(record, declared) + (properties.length ? '<div class="rules-property-scroll">' + table(['持有者', '類別', '地段地號建號／房屋座落', '戶籍地', '持分分子', '持分分母', '總面積', '公同共有', '原住民保留地、道路用地', '房地現值金額'], properties, '案件成員不動產明細', 'rules-property-table') + `</div><div class="rules-total">納入計算不動產總額<strong>${amount(totals.property)} 元</strong></div>` : '<p class="mb-0 rules-empty">查調完成，全案成員均無不動產紀錄（合計 0 元）。</p>'));
       html += section('movableInfo', '動產（財政部）', `<p class="rules-muted">利率：${amount(model.parameters.interestRate)}%　｜　動產限額：${amount(model.parameters.movableLimit)} 元</p>` + table(['姓名', '利息（存款本金）', '中獎所得', '其他所得', '小計'], members.map(p => {
         const value = model.movable(p);
         return [escape(p.name), `${amount(p.interest)} 元`, `${amount(p.prizeIncome)} 元`, `${amount(p.oneTimeIncome)} 元`, `${amount(value.total)} 元`];
@@ -264,31 +275,43 @@
       location.assign(next.href);
     });
   }
+  function kinshipCell(result) {
+    return result?.status === 'related' ? badge('是') : '';
+  }
   function housingResult(record, declared) {
     const result = model.selfOwnedHousing(record, declared);
     if (!result) return '';
     const verdict = `<span class="rules-housing-verdict">${housingIcon(result)}</span>`;
     const cities = result.cityCodes.map(code => escape(model.cityNames[code] || code));
-    const scope = `<details class="rules-housing-scope"><summary aria-label="查看公告範圍縣市" title="查看公告範圍縣市"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></summary><div class="rules-housing-scope-list"><strong>公告範圍縣市</strong>${cities.length ? `<ul>${cities.map(city => `<li>${city}</li>`).join('')}</ul>` : '<p class="mb-0">未設定</p>'}</div></details>`;
-    const checks = `<dl class="rules-housing-checks" aria-label="持有住宅五項判斷規則">${result.checks.map((check, index) => `<div class="rules-housing-check${check.met ? ' is-hit' : ''}" data-housing-check="${index}"><dt><span class="rules-housing-label">${escape(check.label)}</span>${index === 0 ? scope : ''}</dt><dd class="rules-housing-answer${check.met === false ? ' rules-empty' : ''}">${check.met === null ? '待確認' : check.met ? '是' : '否'}</dd></div>`).join('')}</dl>`;
-    const resultHint = hint('五項條件任一項為是，即判定有持有自有住宅。原住民保留地、道路用地不納入計算。', 'fa-circle-question', 'rules-info');
-    return `<div class="rules-housing-summary mb-4" id="selfOwnedHousingResult"><div class="rules-housing-conclusion${result.pass === false ? ' is-fail' : ''}"><strong>無持有自有住宅：</strong>${verdict}${resultHint}</div>${checks}</div>`;
+    const scope = `<span class="rules-housing-cities">(${cities.length ? cities.join('、') : '未設定'})</span>`;
+    const stageAnswer = value => `<strong class="rules-housing-stage-answer${value === true ? ' is-yes' : value === false ? ' is-no' : ''}">${value === null ? '待確認' : value ? '是' : '否'}</strong>`;
+    const ownership = `<div class="rules-housing-stage" data-housing-stage="1"><strong>1. 是否有自有住宅：</strong>${stageAnswer(result.ownedHousing)}</div>`;
+    const filter = `<div class="rules-housing-filter" data-housing-stage="2"><span>2. 自有住宅是否位於公告範圍內：</span>${result.ownedHousing === false ? '<strong class="rules-housing-stage-answer">不適用</strong>' : stageAnswer(result.scopeMet)}${scope}</div>`;
+    const checks = `<dl class="rules-housing-checks" aria-label="持有住宅四項判斷規則">${[0, 2, 1, 3].map(index => {
+      const check = result.checks[index];
+      return `<div class="rules-housing-check${check.met ? ' is-hit' : ''}" data-housing-check="${index}"><dt><span class="rules-housing-label">${escape(check.label)}</span></dt><dd class="rules-housing-answer${check.met === false ? ' rules-empty' : ''}">${check.met === null ? '待確認' : check.met ? '是' : '否'}</dd></div>`;
+    }).join('')}</dl>`;
+    const reason = result.pass === null ? ` ${result.pendingReasons.join(' ')}` : '';
+    const resultHint = hint(`此結果指公告範圍內無自有住宅。先逐間住宅檢核下列四項，任一項為是即認定該間為自有住宅，再比對該間住宅的縣市。只有範圍外自有住宅仍為符合；不同住宅的條件不可交叉套用。公同共有依個人潛在持分換算。${reason}`, 'fa-circle-question', 'rules-info');
+    return `<div class="rules-housing-summary mb-4" id="selfOwnedHousingResult"><div class="rules-housing-conclusion${result.pass === false ? ' is-fail' : ''}"><strong>無持有自有住宅：</strong>${verdict}${resultHint}</div>${ownership}${checks}${filter}</div>`;
   }
   function notesCell(person) {
-    const adoption = person.adoptiveFather || person.adoptiveMother ? '<div class="rules-adopted">有養父母：是</div>' : '';
+    const adoption = [person.adoptiveFather, person.adoptiveMother].some(hasParentName) ? '<div class="rules-adopted">有養父母：是</div>' : '';
     const assistance = person.notes.some(note => note.type === '輔助宣告') ? '<div class="rules-note-tag">輔助宣告</div>' : '';
     const notes = person.notes.length ? `<details class="rules-notes"><summary>查看 ${person.notes.length} 筆個人記事</summary><ol>${person.notes.map(note => `<li><strong>${escape(note.type)}</strong><p>${escape(note.text)}</p></li>`).join('')}</ol></details>` : '';
     return adoption + assistance + notes;
   }
-  function personalTable(members) {
+  function personalTable(members, kinship) {
+    const headerLines = { '與申請人關係': '與申請人<br>關係', '與戶長關係': '與戶長<br>關係', '直系親屬初判': '直系親屬<br>初判' };
     const rows = members.map(p => p.relation === '未填列'
       ? [escape(p.name), relationCell(p.relation), '', '', escape(p.title), '', '', '']
-      : [escape(p.name), relationCell(p.relation), escape(p.idNumber), escape(p.birth), escape(p.title), parentCell('父', p.father, p.adoptiveFather), parentCell('母', p.mother, p.adoptiveMother), notesCell(p)]);
-    return table(['姓名', '與申請人關係', '身分證字號', '生日', '（稱謂）與戶長關係', '父／養父', '母／養母', '註記'], rows, '戶政個人資料與個人記事', 'rules-personal-table', index => members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared');
+      : [escape(p.name), relationCell(p.relation), escape(p.idNumber), escape(p.birth), escape(p.title), parentCell(p), kinshipCell(kinship.get(p.key)), notesCell(p)]);
+    return `<div class="rules-personal-scroll">${table(['姓名', '與申請人關係', '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'], rows, '戶政個人資料與個人記事', 'rules-personal-table', index => members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared', label => headerLines[label] || escape(label))}</div>`;
   }
-  function parentCell(label, parent, adoptiveParent) {
-    const parentMissing = !parent || ['未登載', '未提供', '無資料', '無'].includes(parent);
-    return `<div class="rules-parent">${adoptiveParent && parentMissing ? '' : `<span>${label}：${personalValue(parent)}</span>`}${adoptiveParent ? `<span>養${label}：${escape(adoptiveParent)}</span>` : ''}</div>`;
+  function parentCell(person) {
+    const parents = [['父', person.father], ['母', person.mother], ['養父', person.adoptiveFather], ['養母', person.adoptiveMother], ['雙親一', person.dualParent1], ['雙親二', person.dualParent2]]
+      .filter(([, name]) => hasParentName(name));
+    return parents.length ? `<div class="rules-parent">${parents.map(([label, name]) => `<span>${label}：${escape(name.trim())}</span>`).join('')}</div>` : emptyText('未登載');
   }
   if (document.getElementById('enquiryCaseList')) initList();
   if (document.getElementById('detailBody')) initDetail();
