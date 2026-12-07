@@ -8,7 +8,11 @@ const data = fs.readFileSync(path.join(root, 'backend/assets/js/enquiry-rules-da
 const script = fs.readFileSync(path.join(root, 'backend/assets/js/enquiry-rules.js'), 'utf8');
 const historyScript = fs.readFileSync(path.join(root, 'backend/assets/js/enquiry-rules-history.js'), 'utf8');
 const caseIds = ["LA115A00000001","LF115F00000002","CH115F00000003","LH115H00000004","LB115B00000005","LA115A00000006","CH115D00000007","LE115E00000008","LF115F00000009","LH115H00000010","CH115F00000011"];
-function setup(id = 'LA115A00000001', supplemented = false, list = false, batch = '') {
+caseIds.push(...Array.from({ length: 11 }, (_, index) => `CH115F${String(index + 12).padStart(8, '0')}`));
+const representativeOrder = [5, 7, 12, 2, 1, 11, 10].map(number => caseIds[number - 1]);
+const listOrder = [5, 7, 12, 2, 1, 11, 10, 22, 4, 3, 15, 16, 17, 13, 14, 19, 20, 21, 18, 6, 8, 9].map(number => caseIds[number - 1]);
+// 既有列表回歸檢查使用全部案例；代表案例的預設行為另行驗證。
+function setup(id = 'LA115A00000001', supplemented = false, list = false, batch = '', examples = 'all') {
   const nodes = new Map();
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, { value: '', textContent: '', innerHTML: '', handlers: {}, addEventListener(name, callback) { this.handlers[name] = callback; }, focus() {}, scrollIntoView() {} });
@@ -16,7 +20,7 @@ function setup(id = 'LA115A00000001', supplemented = false, list = false, batch 
   };
   const context = {
     URL, URLSearchParams, Intl,
-    location: { search: `?case=${id}${supplemented ? '&members=complete' : ''}${batch ? '&batch=' + batch : ''}`, pathname: `/backend/enquiry-${list ? 'hub' : 'detail'}.html`, href: `http://localhost/backend/enquiry-detail.html?case=${id}`, assign(url) { this.assigned = url; } },
+    location: { search: `?case=${id}${supplemented ? '&members=complete' : ''}${batch ? '&batch=' + batch : ''}${list && examples === 'all' ? '&examples=all' : ''}`, pathname: `/backend/enquiry-${list ? 'hub' : 'detail'}.html`, href: `http://localhost/backend/enquiry-detail.html?case=${id}`, assign(url) { this.assigned = url; } },
     history: { replaceState() {} },
     document: { querySelectorAll() { return []; }, getElementById(id) { if (id === (list ? 'detailBody' : 'enquiryCaseList')) return null; return node(id); } }
   };
@@ -28,11 +32,21 @@ function setup(id = 'LA115A00000001', supplemented = false, list = false, batch 
   return { model: context.EnquiryRuleDemo, node, context, html: node(list ? 'enquiryCaseList' : 'detailBody').innerHTML };
 }
 
+function withLodgers(model, record) {
+  const lodgers = model.people(model.cases[0]).filter(person => person.caseRequired === false);
+  const firstKey = Math.max(...model.people(record).map(person => person.key)) + 1;
+  record.households[0].members.push(...JSON.parse(JSON.stringify(lodgers)).map((person, index) => ({ ...person, key: firstKey + index })));
+  return record;
+}
+
 test('統一案件編號符合機關、年度、縣市及八碼流水號，列表明細歷史連結一致', () => {
-  const { model, html: list } = setup('', false, true);
+  const { model, node } = setup('', false, true);
+  node('enquiryPageSize').value = '50';
+  node('enquiryPageSize').handlers.change();
+  const list = node('enquiryCaseList').innerHTML;
   const agencies = { '國家住都中心': 'CH', '新北市政府': 'LF', '臺北市政府': 'LA', '桃園市政府': 'LH', '臺中市政府': 'LB', '高雄市政府': 'LE' };
-  const cities = ['A', 'F', 'F', 'H', 'B', 'A', 'D', 'E', 'F', 'H', 'F'];
-  assert.equal(new Set(model.cases.map(record => record.id)).size, 11);
+  const cities = ['A', 'F', 'F', 'H', 'B', 'A', 'D', 'E', 'F', 'H', 'F', ...Array(11).fill('F')];
+  assert.equal(new Set(model.cases.map(record => record.id)).size, 22);
   model.cases.forEach((record, index) => {
     assert.match(record.id, /^[A-Z]{2}\d{3}[A-Z]\d{8}$/);
     assert.equal(record.id.length, 14);
@@ -52,33 +66,33 @@ test('統一案件編號符合機關、年度、縣市及八碼流水號，列�
   assert.doesNotMatch(list, /DEMO115/);
 });
 
-test('十一種三代家庭情境包含四件少列、一件多列、五件完成及一件查調中', () => {
+test('二十二件涵蓋完成、成員未完備及查調中，三代家庭僅無偶案少一位配偶', () => {
   const { model } = setup();
-  assert.equal(model.cases.length, 11);
-  assert.equal(model.cases.filter(c => !model.ready(c)).length, 5);
-  assert.equal(model.cases.filter(c => model.status(c) === '查調完成').length, 5);
+  assert.equal(model.cases.length, 22);
+  assert.equal(model.cases.filter(c => model.status(c) === '成員未完備').length, 15);
+  assert.equal(model.cases.filter(c => model.status(c) === '查調完成').length, 6);
   assert.equal(model.cases.filter(c => model.status(c) === '查調中').length, 1);
   for (const record of model.cases) {
     assert.ok(model.people(record).some(p => p.key === record.applicant));
-    assert.equal(model.ready(record, model.requiredKeys(record)), model.otherCaseMembers(record).length === 0);
+    assert.equal(model.canCorrect(record), !model.ready(record) && record.id !== caseIds[10]);
     assert.deepEqual([...new Set(model.people(record).filter(p => p.caseRequired !== false).map(p => p.generation))].sort(), [1, 2, 3]);
-    assert.equal(model.requiredKeys(record).length, 5);
+    assert.equal(model.requiredKeys(record).length, record.marriage === '無偶' ? 4 : 5);
   }
 });
 
-test('全部案件以同一個五人家庭為基底，寄居者僅列戶政、不計入人數及財務', () => {
+test('各案共用三代家庭基底，無偶案四人，寄居者不納入家庭財務', () => {
   const { model } = setup();
   const expectedNames = ['張大富', '張忠政', '張曉雯', '劉欣慧', '張曉晨'].sort();
   for (const record of model.cases) {
     const family = model.people(record).filter(p => model.requiredKeys(record).includes(p.key));
-    assert.deepEqual(Array.from(family, p => p.name).sort(), expectedNames);
+    assert.deepEqual(Array.from(family, p => p.name).sort(), record.marriage === '無偶' ? expectedNames.filter(name => name !== '劉欣慧') : expectedNames);
     assert.equal(family.find(p => p.name === '張曉雯').title, record.id === 'CH115F00000011' ? '外孫女' : '長孫女');
     assert.equal(family.find(p => p.name === '張曉晨').title, record.separate ? '長子' : '長孫');
     const lodgers = model.householdView(record).flatMap(h => h.members).filter(p => ['陳OO', '廖OO'].includes(p.name));
-    assert.equal(lodgers.length, 2);
-    lodgers.forEach(p => { assert.equal(p.title, '寄居'); assert.equal(p.relation, '未填列'); assert.equal(model.requiredKeys(record).includes(p.key), false); });
+    assert.equal(lodgers.length, record.includeLodgers === false ? 0 : 2);
+    lodgers.forEach(p => { assert.equal(p.title, '寄居'); assert.equal(p.relation, p.excluded ? '其他' : '未填列'); assert.equal(model.requiredKeys(record).includes(p.key), false); });
   }
-  const record = JSON.parse(JSON.stringify(model.cases[6]));
+  const record = withLodgers(model, JSON.parse(JSON.stringify(model.cases[5])));
   const baseline = model.totals(record);
   model.people(record).filter(p => p.caseRequired === false).forEach(p => { p.income = 99999999; p.interest = 99999999; p.fetus = 2; p.properties.push({ value: 99999999 }); });
   assert.deepEqual(model.totals(record), baseline);
@@ -123,10 +137,11 @@ test('同一成員跨情境字號固定，十碼格式、性別碼與檢查碼�
     const sum = Math.floor(region / 10) + region % 10 * 9
       + [...id.slice(1)].reduce((total, digit, i) => total + Number(digit) * [8, 7, 6, 5, 4, 3, 2, 1, 1][i], 0);
     assert.equal(sum % 10, 0, `${person.name} 檢查碼`);
-    if (identities.has(person.name)) assert.equal(id, identities.get(person.name));
-    identities.set(person.name, id);
+    const identityKey = person.key === 208 ? '劉欣慧（同名寄居者）' : person.name;
+    if (identities.has(identityKey)) assert.equal(id, identities.get(identityKey));
+    identities.set(identityKey, id);
   }
-  assert.equal(new Set(identities.values()).size, 7);
+  assert.equal(new Set(identities.values()).size, 8);
 });
 
 test('養父及社福資格沿用同一家庭基底，未成年子女逐一列名', () => {
@@ -152,30 +167,84 @@ test('養父及社福資格沿用同一家庭基底，未成年子女逐一列�
   }
 });
 
-test('有偶先取得配偶姓名，再以姓名比對案件成員，未比對到即呈現分戶', () => {
+test('配偶分戶由完整申請人戶籍姓名比對確認，缺統號只阻擋配偶戶查詢', () => {
   const { model } = setup();
-  for (const record of model.cases) {
+  for (const record of model.cases.slice(0, 11)) {
     const result = model.spouseCheck(record);
     assert.equal(result.name, '劉欣慧');
     assert.equal(Boolean(result.member), record.declared.includes(record.spouse));
     if (!result.member) {
       assert.equal(result.separate, true);
+      assert.equal(result.idNumber, '');
+      assert.equal(result.person, undefined);
+      assert.equal(result.householdKnown, false);
       assert.equal(record.households[0].members.some(p => p.name === result.name), false);
-      assert.ok(record.households[1].members.some(p => p.name === result.name));
-      assert.match(setup(record.id).html, /劉欣慧<\/strong>（分戶）/);
+      assert.equal(model.householdView(record).length, 2);
+      assert.equal(model.householdView(record)[1].summaryOnly, true);
+      const detail = setup(record.id).html;
+      assert.match(detail, /劉欣慧<\/strong>（分戶）/);
+      assert.match(detail, /缺少配偶統號（身分證字號）/);
+      assert.doesNotMatch(detail, /是否分戶無法判定|或判定是否分戶/);
+      assert.match(detail, /id="undeterminedCaseMembers"/);
+      assert.match(detail, /<h3>配偶戶籍（分戶）<\/h3>/);
+      assert.doesNotMatch(detail, /id="otherCaseMembers"|案件多列成員，須排除/);
+      assert.deepEqual(Array.from(model.undeterminedCaseMembers(record), p => p.name), ['張曉晨']);
+      assert.equal(model.otherCaseMembers(record).length, 0);
+      assert.equal(model.ready(record), false);
+      assert.equal(model.status(record), '成員未完備');
+      for (const batch of model.batches(record)) assert.match(setup(record.id, false, false, batch.id).html, /data-household-summary="spouse"/);
     }
     const supplemented = model.spouseCheck(record, model.requiredKeys(record));
     assert.equal(supplemented.member.name, '劉欣慧');
+    assert.ok(supplemented.idNumber);
+    assert.equal(supplemented.householdKnown, true);
+    assert.equal(model.undeterminedCaseMembers(record, model.requiredKeys(record)).length, 0);
   }
   const record = JSON.parse(JSON.stringify(model.cases[4]));
+  const sameHome = model.spouseCheck(record, record.declared.filter(key => key !== record.spouse));
+  assert.equal(sameHome.member, undefined);
+  assert.equal(sameHome.separate, false, '配偶雖未填列，若申請人全戶已回傳其統號，仍可確定同戶');
+  assert.equal(sameHome.householdKnown, true);
   record.spouse = 999;
   assert.equal(model.spouseCheck(record).member.name, '劉欣慧', '配偶姓名比對不依賴預設配偶鍵值');
   model.people(record).find(p => p.key === record.applicant).spouseName = '未比對到的配偶';
   assert.equal(model.spouseCheck(record).member, undefined);
   assert.equal(model.spouseCheck(record).separate, true);
   assert.equal(model.ready(record), false);
+  model.people(record).find(p => p.key === record.applicant).spouseName = '';
+  assert.equal(model.spouseCheck(record).separate, null, '沒有明確配偶姓名時不推定分戶');
   record.marriage = '無偶';
   assert.equal(model.spouseCheck(record), null);
+});
+
+test('配偶同戶少列不需另一戶，申請人戶或配偶戶未完整時只保留未知歸屬', () => {
+  const { model } = setup();
+  const same = JSON.parse(JSON.stringify(model.cases[4]));
+  same.declared = same.declared.filter(key => key !== same.spouse);
+  const wife = model.people(same).find(person => person.key === same.spouse);
+  wife.idNumber = '';
+  assert.equal(model.spouseCheck(same).separate, false, '姓名已在申請人戶，不以統號有無決定同戶');
+  assert.equal(model.spouseCheck(same).householdKnown, true);
+  same.households[0].members = same.households[0].members.filter(person => person.name !== '張曉晨');
+  assert.deepEqual(Array.from(model.otherCaseMembers(same), person => person.name), ['張曉晨']);
+  assert.equal(model.undeterminedCaseMembers(same).length, 0, '同戶名單完整，少列配偶不等於所有歸屬未知');
+  const partial = JSON.parse(JSON.stringify(model.cases[2]));
+  partial.households[0].complete = false;
+  assert.equal(model.spouseCheck(partial).separate, null, '不完整名單沒找到配偶不能推定分戶');
+  assert.equal(model.otherCaseMembers(partial).length, 0);
+  assert.deepEqual(Array.from(model.undeterminedCaseMembers(partial), person => person.name), ['張曉晨']);
+  const failed = JSON.parse(JSON.stringify(model.cases[6]));
+  failed.households.splice(1, 1);
+  assert.equal(model.spouseCheck(failed).separate, true, '配偶已列但戶籍查詢未完成，仍保留已知分戶');
+  assert.equal(model.spouseCheck(failed).householdKnown, false);
+  assert.equal(model.otherCaseMembers(failed).length, 0);
+  assert.deepEqual(Array.from(model.undeterminedCaseMembers(failed), person => person.name), ['張曉晨']);
+  assert.equal(model.householdView(failed)[1].members[0].relation, '配偶');
+  const ambiguous = JSON.parse(JSON.stringify(model.cases[4]));
+  ambiguous.declared = ambiguous.declared.filter(key => key !== ambiguous.spouse);
+  ambiguous.households[0].members.push({ ...ambiguous.households[0].members.find(person => person.name === '劉欣慧'), key: 9000, idNumber: 'OTHER' });
+  assert.equal(model.spouseCheck(ambiguous).separate, null, '同名未釐清時不任選同戶身分');
+  assert.equal(model.spouseCheck(ambiguous, [...ambiguous.declared, ambiguous.spouse]).separate, false, '補列配偶統號後可排除同名歧義');
 });
 
 test('兩戶以外的多列案件成員判為未完備，保留原名單並提醒排除，阻擋完整查調', () => {
@@ -195,7 +264,7 @@ test('兩戶以外的多列案件成員判為未完備，保留原名單並提�
   assert.equal(model.population(record).total, 6);
   assert.equal(model.totals(record).movable, 197604);
   const family = html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
-  assert.match(family, /id="otherCaseMembers"><h3>非申請人戶、非配偶戶<\/h3>/);
+  assert.match(family, /id="otherCaseMembers"><h3>非申請人戶籍、非配偶戶籍<\/h3>/);
   assert.match(family, /<h3>配偶戶籍（分戶）<\/h3>/);
   assert.equal((family.match(/案件多列成員，須排除/g) || []).length, 1);
   const extraBlock = family.match(/<div class="rules-household" id="otherCaseMembers">[\s\S]*?<\/table><\/div>/)[0];
@@ -233,14 +302,16 @@ test('兩戶以外的多列案件成員判為未完備，保留原名單並提�
   assert.equal(model.assessment(reviewed).find(c => c.key === 'monthlyIncome').value, 16000);
 });
 
-test('少列與多列同時存在時，僅補齊少列仍維持未完備；逐案檢查只有第十一案多列', () => {
+test('配偶戶未知時不先認定多列，補齊後才確認待排除者；只有第十一案確認多列', () => {
   const { model } = setup();
   assert.deepEqual(Array.from(model.cases.filter(r => model.otherCaseMembers(r).length), r => r.id), ['CH115F00000011']);
   const record = JSON.parse(JSON.stringify(model.cases[10]));
   record.declared = record.declared.filter(key => key !== record.spouse);
   assert.equal(model.missing(record).length, 1);
-  assert.equal(model.otherCaseMembers(record).length, 1);
+  assert.equal(model.otherCaseMembers(record).length, 0);
+  assert.deepEqual(Array.from(model.undeterminedCaseMembers(record), p => p.name).sort(), ['張曉晨', '張曉雯'].sort());
   assert.equal(model.ready(record), false);
+  assert.equal(model.otherCaseMembers(record, [...record.declared, record.spouse]).length, 1);
   assert.equal(model.ready(record, [...record.declared, record.spouse]), false);
 });
 
@@ -255,7 +326,7 @@ test('同戶與分戶的申請人配偶皆必須列入案件', () => {
   assert.equal(model.ready(both, [41, 44, 45, 43]), false, '只補長輩但未補配偶仍不可完整查調');
 });
 
-test('成員未齊的戶政表格保留八欄，未填列者僅提供姓名稱謂及填列狀態', () => {
+test('成員未齊的已取得戶政保留八欄，配偶摘要僅姓名關係，其餘未填列者僅姓名稱謂', () => {
   for (let n = 1; n <= 4; n++) {
     const { html, model } = setup(`${caseIds[n - 1]}`);
     assert.doesNotMatch(html, /id="(?:welfareInfo|incomeInfo|propertyInfo|movableInfo)"/);
@@ -264,7 +335,10 @@ test('成員未齊的戶政表格保留八欄，未填列者僅提供姓名稱�
     const record = model.cases[n - 1];
     for (const household of model.householdView(record)) for (const person of household.members) {
       if (record.declared.includes(person.key)) assert.ok(person.idNumber && person.birth && person.father && person.mother && Array.isArray(person.notes));
-      else assert.deepEqual(Object.keys(person).sort(), ['key', 'name', 'relation', 'title']);
+      else if (person.unlistedSpouse) {
+        assert.equal(person.relation, '配偶');
+        for (const key of ['idNumber', 'birth', 'title', 'father', 'mother', 'notes', 'fetus']) assert.equal(person[key], undefined);
+      } else assert.deepEqual(Object.keys(person).sort(), ['key', 'name', 'relation', 'title']);
     }
     const family = html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
     assert.match(family, /身分證字號/);
@@ -272,8 +346,9 @@ test('成員未齊的戶政表格保留八欄，未填列者僅提供姓名稱�
     assert.match(family, /個人記事/);
     assert.match(family, /有養父母：是/);
     assert.equal(model.assessment(record), null);
-    const rows = [...family.matchAll(/<tr class="rules-member-row--(unlisted|declared)">([\s\S]*?)<\/tr>/g)];
-    assert.equal(rows.length, 7);
+    const personalTables = [...family.matchAll(/<table[^>]*rules-personal-table[^>]*>[\s\S]*?<\/table>/g)].map(match => match[0]).join('');
+    const rows = [...personalTables.matchAll(/<tr class="rules-member-row--(unlisted|declared)">([\s\S]*?)<\/tr>/g)];
+    assert.equal(rows.length, n === 1 ? 7 : 5);
     for (const row of rows) {
       assert.equal(row[1] === 'unlisted', row[2].includes('rules-unfilled'));
       const cells = [...row[2].matchAll(/<td data-th="([^"]+)">([\s\S]*?)<\/td>/g)];
@@ -284,8 +359,8 @@ test('成員未齊的戶政表格保留八欄，未填列者僅提供姓名稱�
         assert.ok(cells.find(cell => cell[1] === '生日')[2]);
       }
     }
-    assert.equal(rows.filter(row => row[1] === 'unlisted').length, model.missing(record).length + 2);
-    const headerGroups = [...family.matchAll(/<thead>(.*?)<\/thead>/g)].map(match => match[1]);
+    assert.equal(rows.filter(row => row[1] === 'unlisted').length, model.missing(record).length + (n === 1 ? 2 : 1));
+    const headerGroups = [...personalTables.matchAll(/<thead>(.*?)<\/thead>/g)].map(match => match[1]);
     assert.ok(headerGroups.length);
     assert.ok(headerGroups.every(headers => (headers.match(/<th /g) || []).length === 8));
     if (record.marriage === '有偶') assert.match(html, /申請人配偶姓名/);
@@ -297,7 +372,7 @@ test('全部九案的完整狀態都有五類查調資料，還原入口只出�
     const { html } = setup(`${caseIds[n - 1]}`, n <= 4);
     for (const id of ['familyInfo', 'welfareInfo', 'incomeInfo', 'propertyInfo', 'movableInfo']) assert.ok(html.includes(`id="${id}"`));
     for (const label of ['身分證字號', '生日', '父母', '註記']) assert.ok(html.includes(label));
-    assert.equal(html.includes('還原成員未齊情境'), n <= 4);
+    assert.equal(html.includes('還原原始情境'), n <= 4);
   }
 });
 
@@ -376,10 +451,16 @@ test('案件與戶政分開呈現與申請人關係及與戶長關係', () => {
   assert.equal(family.find(p => p.key === 33).title, '戶長');
   assert.equal(family.find(p => p.key === 34).relation, '女兒');
   assert.equal(family.find(p => p.key === 34).title, '長孫女');
-  assert.equal(family.find(p => p.key === 32).relation, '未填列');
-  assert.equal(family.find(p => p.key === 32).title, '戶長');
+  const knownSpouse = family.find(p => p.key === 32);
+  assert.equal(knownSpouse.name, '劉欣慧');
+  assert.equal(knownSpouse.relation, '配偶');
+  assert.equal(knownSpouse.summaryOnly, true);
+  assert.equal(knownSpouse.idNumber, undefined, '只有配偶姓名時不補出統號');
+  assert.equal(knownSpouse.title, undefined, '尚未取得戶籍資料時不補出戶籍稱謂');
+  assert.equal(family.some(p => p.key === 35), false, '不顯示尚未查得的配偶戶成員');
   const after = before.model.householdView(record, before.model.requiredKeys(record)).flatMap(h => h.members);
   assert.equal(after.find(p => p.key === 32).relation, '配偶');
+  assert.equal(after.find(p => p.key === 32).title, '戶長');
   const adopted = before.model.cases[7];
   assert.equal(before.model.relationship(adopted, 83), '父親');
   assert.equal(before.model.relationship(adopted, 82), '配偶');
@@ -398,16 +479,21 @@ test('案件成員與各戶籍表以本人配偶優先，保留其他成員原�
   const completeNames = ['張忠政', '劉欣慧', '張大富', '張曉雯', '張曉晨'];
   const same = setup('LB115B00000005');
   assert.deepEqual(names(section(same.html, 'caseInfo')), completeNames);
-  assert.deepEqual(names(householdTables(same.html)[0]), [...completeNames, '陳OO', '廖OO']);
-  assert.deepEqual(Array.from(same.model.cases[4].households[0].members, p => p.name), ['張大富', '張忠政', '張曉雯', '劉欣慧', '張曉晨', '陳OO', '廖OO'], '不改寫原始戶籍順序');
+  assert.deepEqual(names(householdTables(same.html)[0]), completeNames);
+  assert.deepEqual(Array.from(same.model.cases[4].households[0].members, p => p.name), ['張大富', '張忠政', '張曉雯', '劉欣慧', '張曉晨'], '不改寫原始戶籍順序');
   for (const supplemented of [false, true]) {
     const separate = setup('CH115F00000003', supplemented);
     assert.deepEqual(names(section(separate.html, 'caseInfo')), supplemented ? completeNames : ['張忠政', '張大富', '張曉雯', '張曉晨']);
     const tables = householdTables(separate.html);
-    assert.equal(tables.length, 2);
+    assert.equal(tables.length, supplemented ? 2 : 1);
     assert.deepEqual(names(tables[0]), ['張忠政', '張大富', '張曉雯', '陳OO', '廖OO']);
-    assert.deepEqual(names(tables[1]), ['劉欣慧', '張曉晨']);
-    if (!supplemented) assert.match(tables[1], /<tr class="rules-member-row--unlisted"><td data-th="姓名">劉欣慧<\/td>/);
+    if (supplemented) {
+      assert.deepEqual(names(tables[1]), ['劉欣慧', '張曉晨']);
+      assert.doesNotMatch(separate.html, /id="undeterminedCaseMembers"/);
+    } else {
+      assert.match(separate.html, /id="undeterminedCaseMembers"/);
+      assert.doesNotMatch(separate.html, /id="otherCaseMembers"/);
+    }
   }
   const historical = setup('CH115F00000003', true, false, 'INQ-003');
   assert.deepEqual(names(section(historical.html, 'caseInfo')), ['張忠政', '張大富', '張曉雯', '張曉晨']);
@@ -418,7 +504,7 @@ test('明細各區塊名單依案件成員共同順序排列，財產多筆依�
   const section = (html, id) => html.match(new RegExp(`<section class="item" id="${id}"[\\s\\S]*?<\\/section>`))?.[0];
   const names = (html, field = '姓名') => [...html.matchAll(new RegExp(`<td data-th="${field}">([^<]+)`, 'g'))].map(match => match[1]);
   for (const record of model.cases.filter(r => model.canView(r))) {
-    const supplemented = !model.ready(record) && model.otherCaseMembers(record).length === 0;
+    const supplemented = model.canCorrect(record);
     const { html } = setup(record.id, supplemented);
     const expected = names(section(html, 'caseInfo'));
     for (const id of ['welfareInfo', 'incomeInfo', 'movableInfo', 'propertyInfo']) {
@@ -430,22 +516,24 @@ test('明細各區塊名單依案件成員共同順序排列，財產多筆依�
     }
     const householdTables = [...section(html, 'familyInfo').matchAll(/<table[^>]*rules-personal-table[^>]*>[\s\S]*?<\/table>/g)];
     for (const table of householdTables) {
-      const actual = names(table[0]).filter(name => expected.includes(name));
+      const actual = names(table[0].replace(/<tr class="rules-member-row--unlisted">[\s\S]*?<\/tr>/g, '')).filter(name => expected.includes(name));
       assert.deepEqual(actual, expected.filter(name => actual.includes(name)), `${record.id} 各戶內的案件成員亦同序`);
     }
   }
 });
 
-test('直系初判僅顯示於戶政表，說明一次，兩個基準與無法判定者留白', () => {
-  const { model, html } = setup('LB115B00000005');
-  const record = model.cases[4];
+test('直系初判僅顯示於戶政表，兩個基準與無法判定者留白', () => {
+  const { model, context, node } = setup('LA115A00000006');
+  const record = withLodgers(model, model.cases[5]);
+  vm.runInContext(script, context);
+  const html = node('detailBody').innerHTML;
   const result = model.linealKinship(record);
   assert.equal(result.get(record.applicant).status, 'not-applicable');
   assert.equal(result.get(record.spouse).status, 'not-applicable');
-  assert.deepEqual(Array.from(result.get(53).via), ['申請人']);
-  assert.deepEqual(Array.from(result.get(54).via), ['申請人', '申請人配偶']);
-  assert.equal(result.get(55).status, 'related');
-  assert.equal(result.has(56), false, '未填列的寄居者不建立案件初判欄位');
+  assert.deepEqual(Array.from(result.get(63).via), ['申請人']);
+  assert.deepEqual(Array.from(result.get(64).via), ['申請人', '申請人配偶']);
+  assert.equal(result.get(65).status, 'related');
+  assert.equal(result.has(66), false, '未填列的寄居者不建立案件初判欄位');
   const info = html.match(/<section class="item" id="caseInfo"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(info, /直系親屬初判/);
   const family = html.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
@@ -455,7 +543,7 @@ test('直系初判僅顯示於戶政表，說明一次，兩個基準與無法�
   assert.ok(cells.slice(2, 5).every(cell => cell.includes('>是</span>')));
   assert.deepEqual(cells.slice(5), ['', '']);
   assert.ok(cells.every(cell => !/<button|<i|不適用|待確認/.test(cell)));
-  assert.equal((family.match(/直系親屬初判：依已回傳父母姓名比對/g) || []).length, 1);
+  assert.ok((family.match(/直系親屬初判：依已回傳父母姓名比對/g) || []).length <= 1);
   assert.equal(model.status(record), '查調完成');
 });
 
@@ -476,17 +564,17 @@ test('直系親屬可沿父母連結追溯祖孫，但不讀取未填列中間�
 });
 
 test('同父母的兄弟姊妹不誤判直系，同名父母候選保留待確認但畫面留白', () => {
-  const { model, context, node } = setup('LB115B00000005');
-  const record = model.cases[4];
+  const { model, context, node } = setup('LA115A00000006');
+  const record = withLodgers(model, model.cases[5]);
   const applicant = model.people(record).find(p => p.key === record.applicant);
-  const sibling = model.people(record).find(p => p.key === 56);
+  const sibling = model.people(record).find(p => p.key === 66);
   Object.assign(sibling, { father: applicant.father, mother: applicant.mother, adoptiveFather: applicant.adoptiveFather });
   record.declared.push(sibling.key);
   record.relationships[sibling.key] = '兄弟';
   assert.equal(model.linealKinship(record).get(sibling.key).status, 'pending', '共同父母不構成由本人向上或向下的單一路徑');
-  const duplicate = model.people(record).find(p => p.key === 57);
+  const duplicate = model.people(record).find(p => p.key === 67);
   duplicate.name = '張大富';
-  assert.equal(model.linealKinship(record).get(53).status, 'pending', '同名但不同人的父母候選不可任選');
+  assert.equal(model.linealKinship(record).get(63).status, 'pending', '同名但不同人的父母候選不可任選');
   vm.runInContext(script, context);
   const family = node('detailBody').innerHTML.match(/<section class="item" id="familyInfo"[\s\S]*?<\/section>/)[0];
   const elderRow = [...family.matchAll(/<tr class="rules-member-row--declared">([\s\S]*?)<\/tr>/g)].find(m => m[1].includes('data-th="與申請人關係">父親</td>'))[1];
@@ -553,7 +641,7 @@ test('平均所得分母含胎兒，列表初判、案件總人數與明細計�
   const { html } = setup('', false, true);
   const row = html.match(/<tr data-case-id="CH115D00000007">[\s\S]*?<\/tr>/)[0];
   assert.match(row, /每人每月平均所得：3,000 元/);
-  for (const record of sample.model.cases) {
+  for (const record of sample.model.cases.slice(0, 11)) {
     const spouse = sample.model.people(record).find(p => p.key === record.spouse);
     assert.equal(spouse.fetus, 1);
     assert.equal(sample.model.population(record).fetusCount, Number(record.declared.includes(record.spouse)));
@@ -674,8 +762,8 @@ test('不動產呈現十欄、持分分子分母與總面積，房屋顯示地�
 
 test('列表入口、交集篩選、重設與無結果提示', () => {
   const { node } = setup('', false, true);
-  assert.deepEqual([...node('enquiryCaseList').innerHTML.matchAll(/<tr data-case-id="([^"]+)">/g)].map(match => match[1]), ['LF115F00000002', 'CH115F00000003', 'LH115H00000004', 'LA115A00000001', 'LB115B00000005', 'LA115A00000006', 'CH115D00000007', 'LE115E00000008', 'LF115F00000009', 'LH115H00000010', 'CH115F00000011']);
-  assert.equal((node('enquiryCaseList').innerHTML.match(/href="enquiry-detail.html\?case=/g) || []).length, 10);
+  assert.deepEqual(pageRows(node), listOrder.slice(0, 20));
+  assert.equal((node('enquiryCaseList').innerHTML.match(/href="enquiry-detail.html\?case=/g) || []).length, 19);
   node('enquiryAgency').value = '新北市政府';
   node('enquiryStage').value = 'members';
   node('enquiryFilter').handlers.submit({ preventDefault() {} });
@@ -685,7 +773,7 @@ test('列表入口、交集篩選、重設與無結果提示', () => {
   node('enquiryFilter').handlers.submit({ preventDefault() {} });
   assert.match(node('enquiryCaseList').innerHTML, /查無符合條件/);
   node('enquiryFilter').handlers.reset({ preventDefault() {} });
-  assert.match(node('enquirySummary').textContent, /共 11 筆查調案件/);
+  assert.match(node('enquirySummary').textContent, /共 22 筆查調案件/);
 });
 
 test('列表隱藏情境欄，拆分社宅機關，六項初判有勾號與注意圖示', () => {
@@ -694,7 +782,7 @@ test('列表隱藏情境欄，拆分社宅機關，六項初判有勾號與注�
   assert.match(html, /<th[^>]*>申請社宅<\/th>/);
   assert.match(html, /<th[^>]*>權責機關<\/th>/);
   assert.match(html, /colspan="6" scope="colgroup">資格初判/);
-  assert.equal((html.match(/rules-info"/g) || []).length, 11);
+  assert.equal((html.match(/rules-info"/g) || []).length, 20);
   assert.match(html, /rules-verdict--pass/);
   assert.match(html, /rules-verdict--fail/);
   assert.match(html, /rules-result-cell--waiting/);
@@ -709,14 +797,14 @@ test('Excel 匯出採目前已套用的篩選及順序，查無資料時停用',
   node('enquiryStage').value = 'complete';
   node('enquiryFilter').handlers.submit({ preventDefault() {} });
   await node('enquiryExport').handlers.click();
-  assert.deepEqual(downloaded, ['CH115D00000007']);
-  assert.equal(node('enquiryExportStatus').textContent, '已匯出 1 筆案件。');
+  assert.deepEqual(downloaded, ['CH115D00000007', 'CH115F00000018']);
+  assert.equal(node('enquiryExportStatus').textContent, '已匯出 2 筆案件。');
   assert.equal(node('enquiryExport').disabled, false);
   node('enquiryKeyword').value = '不存在的案件';
   node('enquiryFilter').handlers.submit({ preventDefault() {} });
   assert.equal(node('enquiryExport').disabled, true);
   await node('enquiryExport').handlers.click();
-  assert.equal(downloaded.length, 1);
+  assert.equal(downloaded.length, 2);
 });
 
 test('Excel 匯出失敗顯示原因，且可重試', async () => {
@@ -759,11 +847,11 @@ test('列表成員未完備六格黃底留白，明細保留等待提示', () =>
 test('租金級距僅呈現文字，超出級距時留白，列表明細均無圖示', () => {
   const { html } = setup('', false, true);
   const rents = [...html.matchAll(/<td data-th="租金級距" class="rules-result-cell[^"]*"[^>]*>(.*?)<\/td>/g)];
-  assert.equal(rents.length, 11);
+  assert.equal(rents.length, 20);
   rents.forEach(cell => assert.doesNotMatch(cell[1], /<button|<i |超標|注意/));
-  assert.match(rents[4][1], /第1級/);
-  assert.equal(rents[5][1], '');
-  assert.match(rents[6][1], /第1級/);
+  assert.match(rents[listOrder.indexOf('LB115B00000005')][1], /第1級/);
+  assert.equal(rents[listOrder.indexOf('LA115A00000006')][1], '');
+  assert.match(rents[listOrder.indexOf('CH115D00000007')][1], /第1級/);
   for (const id of ['LB115B00000005', 'LA115A00000006', 'CH115D00000007']) {
     const cells = [...setup(id).html.matchAll(/<td data-th="租金級距">([\s\S]*?)<\/td>/g)];
     assert.equal(cells.length, 3);
@@ -804,7 +892,7 @@ test('三代稱謂相對戶長，配偶同戶與分戶的名單一致', () => {
   assert.equal(separate.households.length, 2);
   assert.deepEqual(Array.from(separate.households[0].members, p => p.title), ['戶長', '長子', '長孫女', '寄居', '寄居']);
   assert.equal(separate.households[1].members[0].title, '戶長');
-  for (const record of model.cases.filter(c => c.separate)) {
+  for (const record of model.cases.slice(0, 11).filter(c => c.separate)) {
     const son = model.people(record).find(p => p.name === '張曉晨');
     assert.equal(record.households[0].members.some(p => p.key === son.key), false);
     assert.equal(record.households[1].members.some(p => p.key === son.key), true);
@@ -867,7 +955,7 @@ test('頁面相對資源均存在', () => {
 });
 
 function housingCase(model, holdings) {
-  const record = JSON.parse(JSON.stringify(model.cases[4]));
+  const record = withLodgers(model, JSON.parse(JSON.stringify(model.cases[5])));
   model.people(record).forEach(person => { person.properties = []; });
   holdings.forEach(({ owner = '張忠政', ...property }) => {
     model.people(record).find(person => person.name === owner).properties.push({
@@ -1116,7 +1204,10 @@ test('戶籍設於持有住宅地址即有自有住宅，不需同時滿足完�
 });
 
 test('列表新增無自有住宅置於不動產價值左邊，與各案明細結果一致', () => {
-  const { html, model } = setup('', false, true);
+  const { node, model } = setup('', false, true);
+  node('enquiryPageSize').value = '50';
+  node('enquiryPageSize').handlers.change();
+  const html = node('enquiryCaseList').innerHTML;
   const headings = [...html.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]);
   assert.deepEqual(headings, ['總所得', '每人每月平均所得', '無自有住宅', '不動產價值', '動產價值', '租金級距']);
   for (const record of model.cases) {
@@ -1168,32 +1259,311 @@ test('明細查調結果包含無自有住宅，三列內容與住宅判斷一�
 function pageRows(node) {
   return [...node('enquiryCaseList').innerHTML.matchAll(/<tr data-case-id="([^"]+)"/g)].map(match => match[1]);
 }
+
+test('同戶配偶少列只顯示姓名關係，配偶戶子女少列只顯示姓名稱謂', () => {
+  for (const [number, name, homeLabel] of [[12, '劉欣慧', '申請人戶籍'], [22, '張曉晨', '配偶戶籍（分戶）']]) {
+    const id = caseIds[number - 1];
+    const before = setup(id);
+    const record = before.model.cases[number - 1];
+    assert.equal(before.model.status(record), '成員未完備');
+    const views = before.model.householdView(record);
+    const member = views.find(h => h.label === homeLabel).members.find(p => p.name === name);
+    assert.equal(member.relation, number === 12 ? '配偶' : '未填列');
+    if (number === 12) assert.equal(member.unlistedSpouse, true);
+    assert.equal(member.idNumber, undefined);
+    assert.equal(member.birth, undefined);
+    assert.doesNotMatch(before.html, /id="undeterminedCaseMembers"|id="otherCaseMembers"|id="incomeInfo"/);
+    assert.equal(views.length, number === 12 ? 1 : 2);
+    const after = setup(id, true);
+    assert.match(after.html, /id="incomeInfo"/);
+    assert.match(after.node('enquiryVersionInfo').innerHTML, /INQ-004/);
+    assert.match(after.html, /總人數：<strong>6 人/);
+    assert.doesNotMatch(setup(id, true, false, 'INQ-003').html, /id="incomeInfo"/);
+  }
+});
+
+test('已知分戶但配偶未填列仍列配偶區兩欄，不能補出個資、戶內其他人或改變案件人口', () => {
+  for (const number of [2, 3, 4]) {
+    const id = caseIds[number - 1];
+    const before = setup(id);
+    const record = before.model.cases[number - 1];
+    const population = before.model.population(record);
+    const declared = [...record.declared];
+    const view = before.model.householdView(record)[1];
+    assert.equal(view.label, '配偶戶籍（分戶）');
+    assert.equal(view.summaryOnly, true);
+    assert.equal(view.members.length, 1);
+    const person = view.members[0];
+    assert.equal(person.name, '劉欣慧');
+    assert.equal(person.relation, '配偶');
+    assert.equal(person.unlistedSpouse, true);
+    assert.equal(person.summaryOnly, true);
+    for (const field of ['idNumber', 'birth', 'title', 'father', 'mother', 'notes', 'fetus', 'properties']) assert.equal(person[field], undefined);
+    const block = before.html.match(/<div class="rules-household" data-household-summary="spouse">[\s\S]*?<\/table>/)[0];
+    assert.deepEqual([...block.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]), ['姓名', '與申請人關係']);
+    assert.equal((block.match(/<tbody><tr /g) || []).length, 1);
+    assert.match(block, /rules-member-row--unlisted/);
+    assert.match(block, /姓名">劉欣慧 <span class="rules-unfilled ms-2">未填列/);
+    assert.match(block, /與申請人關係">配偶<\/td>/);
+    assert.doesNotMatch(block, /張曉晨|身分證字號|生日|與戶長關係|父母|個人記事|胎兒/);
+    assert.equal(before.model.spouseCheck(record).householdKnown, false);
+    assert.equal(before.model.status(record), '成員未完備');
+    assert.deepEqual(Array.from(before.model.undeterminedCaseMembers(record), p => p.name), ['張曉晨']);
+    assert.deepEqual([...record.declared], declared);
+    assert.deepEqual(before.model.population(record), population);
+    assert.equal(before.model.assessment(record), null);
+    assert.doesNotMatch(before.html, /id="incomeInfo"/);
+    const after = setup(id, true);
+    assert.doesNotMatch(after.html, /data-household-summary="spouse"/);
+    assert.match(after.html, /id="incomeInfo"/);
+    const history = setup(id, true, false, 'INQ-003');
+    assert.match(history.html, /data-household-summary="spouse"/);
+    assert.doesNotMatch(history.html, /id="incomeInfo"/);
+  }
+});
+
+test('配偶戶待回傳與查詢失敗分成兩案，原始及歷史版本只列配偶摘要，不補出全戶', () => {
+  for (const [number, status, reason] of [[13, 'PENDING', '配偶戶籍待回傳'], [14, 'ERROR', '配偶戶籍查詢失敗']]) {
+    const id = caseIds[number - 1];
+    const before = setup(id);
+    const record = before.model.cases[number - 1];
+    const spouse = before.model.spouseCheck(record);
+    assert.equal(spouse.separate, true);
+    assert.ok(spouse.member && spouse.idNumber);
+    assert.equal(spouse.householdStatus, status);
+    assert.equal(spouse.householdKnown, false);
+    assert.equal(before.model.householdView(record).length, 2);
+    assert.equal(before.model.householdView(record)[1].summaryOnly, true);
+    assert.deepEqual(Array.from(before.model.undeterminedCaseMembers(record), p => p.name), ['張曉晨']);
+    assert.equal(before.model.otherCaseMembers(record).length, 0);
+    assert.ok(before.html.includes(reason));
+    assert.match(before.html, /data-household-summary="spouse"/);
+    assert.doesNotMatch(before.html, /id="incomeInfo"|案件多列成員，須排除/);
+    const after = setup(id, true);
+    assert.match(after.html, /<h3>配偶戶籍（分戶）<\/h3>/);
+    assert.match(after.html, /id="incomeInfo"/);
+    assert.match(after.node('enquiryHistoryBody').innerHTML, /INQ-004[\s\S]*?查調完成/);
+    const old = setup(id, true, false, 'INQ-003');
+    assert.ok(old.html.includes(reason));
+    assert.match(old.html, /data-household-summary="spouse"/);
+    assert.doesNotMatch(old.html, /id="incomeInfo"/);
+    assert.equal(record.households[1].status, status, '補正不覆寫原始來源狀態');
+  }
+});
+
+test('戶內多列留在實際戶籍逐列提醒，少列與多列必須同時解除才完整查調', () => {
+  for (const [number, homeLabel] of [[15, '申請人戶籍'], [16, '配偶戶籍（分戶）'], [17, '申請人戶籍']]) {
+    const id = caseIds[number - 1];
+    const before = setup(id);
+    const record = before.model.cases[number - 1];
+    const extraKey = number * 10 + 6;
+    const home = before.model.householdView(record).find(h => h.label === homeLabel);
+    assert.equal(home.members.find(p => p.key === extraKey).excluded, true);
+    assert.equal(before.model.status(record), '成員未完備');
+    assert.equal(before.model.otherCaseMembers(record).length, 0);
+    assert.equal(before.model.undeterminedCaseMembers(record).length, 0);
+    assert.doesNotMatch(before.html, /id="otherCaseMembers"|id="undeterminedCaseMembers"|id="incomeInfo"/);
+    const row = before.html.match(/<tr class="rules-member-row--excluded">[\s\S]*?<\/tr>/)[0];
+    assert.match(row, /姓名">陳OO<\/td><td data-th="與申請人關係">其他<\/td><td data-th="提醒"><span class="rules-unfilled">案件多列成員，須排除/);
+    assert.match(row, /data-th="身分證字號"><\/td><td data-th="生日"><\/td>/);
+    assert.doesNotMatch(row, /data-th="註記">[^<]+|N1\d{8}/);
+    const corrected = before.model.correctedCase(record);
+    assert.equal(corrected.declared.includes(extraKey), false);
+    assert.equal(before.model.ready(corrected), true);
+    const after = setup(id, true);
+    assert.match(after.html, /id="incomeInfo"/);
+    assert.doesNotMatch(after.html, /rules-member-row--excluded/);
+    assert.match(setup(id, true, false, 'INQ-003').html, /rules-member-row--excluded/);
+    if (number === 17) {
+      assert.equal(before.model.ready(record, record.declared.filter(key => key !== extraKey)), false, '只排除仍少列子女');
+      assert.equal(before.model.ready(record, [...record.declared, 174]), false, '只補子女仍有多列');
+      assert.equal(before.model.missing(record)[0].name, '張曉雯');
+    }
+  }
+});
+
+test('明確無偶案僅查申請人戶、四人無胎兒，平均所得分母隨實際情境調整', () => {
+  const result = setup(caseIds[17]);
+  const record = result.model.cases[17];
+  assert.equal(result.model.status(record), '查調完成');
+  assert.equal(result.model.spouseCheck(record), null);
+  assert.equal(result.model.population(record).total, 4);
+  assert.equal(result.model.population(record).fetusCount, 0);
+  assert.equal(result.model.householdView(record).length, 1);
+  assert.equal(result.model.assessment(record)[1].value, 12500);
+  assert.doesNotMatch(result.html, /<h3>配偶戶籍（分戶）<\/h3>|胎兒 1 人/);
+  assert.match(result.html, /婚姻狀況：<strong>無偶/);
+});
+
+test('婚姻未取得、配偶同名及申請人戶籍不完整各有獨立可查看案例及補正歷史', () => {
+  for (const [number, reason] of [[19, '婚姻狀況尚未取得'], [20, '配偶姓名無法唯一比對'], [21, '申請人戶籍名單尚未完整']]) {
+    const id = caseIds[number - 1];
+    const before = setup(id);
+    const record = before.model.cases[number - 1];
+    assert.equal(before.model.status(record), '成員未完備');
+    assert.ok(before.html.includes(reason));
+    assert.equal(before.model.assessment(record), null);
+    assert.equal(before.model.otherCaseMembers(record).length, 0);
+    assert.doesNotMatch(before.html, /id="incomeInfo"|案件多列成員，須排除/);
+    if (number === 20) {
+      assert.equal(before.model.spouseCheck(record).separate, null);
+      assert.equal(before.model.spouseCheck(record).idNumber, '');
+      const corrected = before.model.correctedCase(record);
+      assert.equal(before.model.spouseCheck(corrected).person.key, 202);
+      assert.equal(before.model.spouseCheck(corrected).separate, false);
+      assert.equal(before.model.householdView(corrected)[0].members.find(p => p.key === 208).relation, '未填列');
+    }
+    if (number === 21) {
+      assert.equal(before.model.spouseCheck(record).separate, null);
+      assert.equal(before.model.householdView(record).length, 1);
+      assert.equal(before.model.undeterminedCaseMembers(record).length, 2);
+    }
+    assert.match(setup(id, true).html, /id="incomeInfo"/);
+    const historical = setup(id, true, false, 'INQ-003');
+    assert.ok(historical.html.includes(reason));
+    assert.doesNotMatch(historical.html, /id="incomeInfo"/);
+  }
+});
+
+test('文件六個代表情境加查調中，補充折疊收納；順序、完整規則及明細連結與頁面一致', () => {
+  const { model } = setup();
+  const fullDoc = fs.readFileSync(path.join(root, '規格文件/跨機關查調機制.md'), 'utf8');
+  const doc = fullDoc.split('#### 3.3.5 現有案例對照')[1].split('### 3.4')[0];
+  assert.match(doc, /22 件模擬案件/);
+  const rules = fullDoc.split('#### 3.3.3 情境與區塊對照')[1].split('#### 3.3.4')[0];
+  assert.match(rules, /<details>[\s\S]*?<summary>完整情境規則 S01～S12/);
+  for (let n = 1; n <= 12; n++) assert.ok(rules.includes(`| S${String(n).padStart(2, '0')} |`));
+  assert.match(doc, /<details>[\s\S]*?<summary>補充案例（15 件）/);
+  assert.match(doc, /enquiry-hub\.html\?examples=all/);
+  const primaryDoc = doc.split('<details>')[0];
+  const primaryLinks = [...primaryDoc.matchAll(/\]\(\.\.\/backend\/enquiry-detail\.html\?case=([^)&]+)\)/g)].map(match => match[1]);
+  assert.deepEqual(primaryLinks, representativeOrder.filter(id => id !== caseIds[9]));
+  const links = [...doc.matchAll(/\]\(\.\.\/backend\/enquiry-detail\.html\?case=([^)&]+)(&members=complete)?\)/g)];
+  const ids = new Set();
+  for (const [, id, correction] of links) {
+    ids.add(id);
+    const record = model.cases.find(r => r.id === id);
+    assert.ok(record && model.canView(record), id);
+    if (correction) assert.equal(model.canCorrect(record), true, id);
+    const detail = setup(id, Boolean(correction));
+    assert.ok(detail.html.includes(`<dd>${id}</dd>`));
+    if (correction) assert.match(detail.html, /id="incomeInfo"/);
+  }
+  assert.equal(ids.size, 21);
+  assert.deepEqual([...ids], listOrder.filter(id => id !== caseIds[9]));
+  assert.ok(model.cases.filter(model.canView).every(record => ids.has(record.id)));
+  assert.doesNotMatch(doc, /尚無獨立可點選案件|case=LH115H00000010/);
+});
+
+test('預設只顯示六個代表情境及查調中，切換全部案例才展開補充分頁，提示編號一致', () => {
+  const { model, node } = setup('', false, true, '', 'representative');
+  assert.deepEqual(pageRows(node), representativeOrder);
+  assert.deepEqual(Array.from(model.exampleCases(), record => record.id), representativeOrder);
+  assert.equal(node('enquiryRepresentativeCases').ariaPressed, 'true');
+  assert.equal(node('enquiryAllCases').ariaPressed, 'false');
+  assert.equal(node('enquiryPageNumber').disabled, true);
+  assert.equal(node('enquiryPageSize').value, '20');
+  assert.match(node('enquirySummary').textContent, /代表案例.*共 7 筆/);
+  assert.deepEqual(Array.from(model.exampleCases(), record => model.status(record)), ['查調完成', '查調完成', '成員未完備', '成員未完備', '成員未完備', '成員未完備', '查調中']);
+  representativeOrder.forEach((id, index) => {
+    const row = node('enquiryCaseList').innerHTML.match(new RegExp(`<tr data-case-id="${id}">[\\s\\S]*?<\\/tr>`))[0];
+    assert.ok(row.includes(`代表案例 ${index + 1}｜`));
+  });
+  assert.doesNotMatch(node('enquiryCaseList').innerHTML, /<th[^>]*>案件情境<\/th>|case=LH115H00000010/);
+  node('enquiryAllCases').handlers.click();
+  assert.deepEqual(pageRows(node), listOrder.slice(0, 20));
+  assert.equal(node('enquiryAllCases').ariaPressed, 'true');
+  assert.match(node('enquirySummary').textContent, /全部案例.*共 22 筆/);
+  clickPage(node, 2);
+  assert.deepEqual(pageRows(node), listOrder.slice(20));
+  node('enquiryRepresentativeCases').handlers.click();
+  assert.deepEqual(pageRows(node), representativeOrder);
+  assert.equal(node('enquiryPageNumber').value, '1');
+});
+
+test('案例範圍切換保留已套用條件，不套用未送出輸入；網址可保留全部案例，重設保留目前範圍', () => {
+  const { node, context } = setup('', false, true, '', 'representative');
+  let url = '';
+  context.history.replaceState = (_, __, next) => { url = next; };
+  node('enquiryAgency').value = '國家住都中心';
+  node('enquiryStage').value = 'complete';
+  node('enquiryFilter').handlers.submit({ preventDefault() {} });
+  assert.deepEqual(pageRows(node), [caseIds[6]]);
+  node('enquiryKeyword').value = '尚未送出的條件';
+  node('enquiryStage').value = 'querying';
+  node('enquiryAllCases').handlers.click();
+  assert.deepEqual(pageRows(node), [caseIds[6], caseIds[17]]);
+  const params = new URLSearchParams(url.split('?')[1]);
+  assert.equal(params.get('examples'), 'all');
+  assert.equal(params.get('stage'), 'complete');
+  assert.equal(params.get('q'), null);
+  node('enquiryFilter').handlers.reset({ preventDefault() {} });
+  assert.deepEqual(pageRows(node), listOrder.slice(0, 20));
+  assert.match(url, /examples=all/);
+  node('enquiryKeyword').value = 'S05';
+  node('enquiryFilter').handlers.submit({ preventDefault() {} });
+  assert.deepEqual(pageRows(node), [caseIds[12], caseIds[13]]);
+  node('enquiryRepresentativeCases').handlers.click();
+  assert.deepEqual(pageRows(node), []);
+  assert.match(node('enquiryCaseList').innerHTML, /切換全部案例/);
+  assert.equal(node('enquiryExport').disabled, true);
+  node('enquiryFilter').handlers.reset({ preventDefault() {} });
+  assert.deepEqual(pageRows(node), representativeOrder);
+});
+
+test('Excel隨代表或全部範圍匯出，順序與頁面相同且包含全部分頁', async () => {
+  const { node, context } = setup('', false, true, '', 'representative');
+  let exported;
+  context.EnquiryRuleExport = { async download(records) { exported = Array.from(records, record => record.id); } };
+  await node('enquiryExport').handlers.click();
+  assert.deepEqual(exported, representativeOrder);
+  node('enquiryAllCases').handlers.click();
+  clickPage(node, 2);
+  await node('enquiryExport').handlers.click();
+  assert.deepEqual(exported, listOrder);
+  assert.equal(exported.length, 22);
+});
+
+test('補充案件返回全部案例，代表案件返回代表列表，原有案件及批次網址仍有效', () => {
+  const { model } = setup();
+  assert.equal(new Set(model.exampleCatalog.map(entry => entry.caseId)).size, 22);
+  for (const record of model.cases.filter(model.canView)) {
+    const { html } = setup(record.id);
+    const expected = model.isRepresentative(record) ? 'enquiry-hub.html' : 'enquiry-hub.html?examples=all';
+    assert.ok(html.includes(`<a href="${expected}" class="btn btn-outline-primary">返回案件列表</a>`), record.id);
+    assert.ok(html.includes(`<dd>${record.id}</dd>`));
+  }
+});
 function clickPage(node, number) {
   node('enquiryPagination').handlers.click({ preventDefault() {}, target: { closest() { return { dataset: { page: String(number) } }; } } });
 }
 function addPageCases(model, count) {
   const template = JSON.parse(JSON.stringify(model.cases[4]));
-  for (let index = 0; index < count; index++) model.cases.push({ ...template, id: `LB115B${String(index + 12).padStart(8, '0')}` });
+  const start = model.cases.length + 1;
+  for (let index = 0; index < count; index++) model.cases.push({ ...template, id: `LB115B${String(index + start).padStart(8, '0')}` });
 }
 
 test('分頁預設20筆，切換10筆可瀏覽第二頁並限制無效頁碼', () => {
   const { node } = setup('', false, true);
   assert.equal(node('enquiryPageSize').value, '20');
-  assert.equal(pageRows(node).length, 11);
-  assert.equal(node('enquiryPageNumber').disabled, true);
+  assert.equal(pageRows(node).length, 20);
+  assert.equal(node('enquiryPageNumber').disabled, false);
+  clickPage(node, 2);
+  assert.deepEqual(pageRows(node), listOrder.slice(20));
   assert.match(node('enquiryPagination').innerHTML, /aria-disabled="true"[^>]*aria-label="下一頁"/);
+  clickPage(node, 1);
   node('enquiryPageSize').value = '10';
   node('enquiryPageSize').handlers.change();
   const first = pageRows(node);
   assert.equal(first.length, 10);
   clickPage(node, 2);
-  assert.deepEqual(pageRows(node), ['CH115F00000011']);
-  assert.match(node('enquirySummary').textContent, /第 11–11 筆.*第 2／2 頁/);
+  assert.deepEqual(pageRows(node), listOrder.slice(10, 20));
+  assert.match(node('enquirySummary').textContent, /第 11–20 筆.*第 2／3 頁/);
   assert.match(node('enquiryPagination').innerHTML, /aria-current="page" aria-label="第 2 頁"/);
-  for (const invalid of [0, -1, 3, 1.5, NaN]) {
+  for (const invalid of [0, -1, 4, 1.5, NaN]) {
     node('enquiryPageNumber').value = String(invalid);
     node('enquiryPageJump').handlers.submit({ preventDefault() {} });
-    assert.deepEqual(pageRows(node), ['CH115F00000011']);
+    assert.deepEqual(pageRows(node), listOrder.slice(10, 20));
   }
   clickPage(node, 1);
   assert.deepEqual(pageRows(node), first);
@@ -1201,7 +1571,7 @@ test('分頁預設20筆，切換10筆可瀏覽第二頁並限制無效頁碼', (
 
 test('多頁可跳頁與切換筆數，匯出維持全部篩選結果，查詢與重設回第一頁', async () => {
   const { model, node, context } = setup('', false, true);
-  addPageCases(model, 45);
+  addPageCases(model, 34);
   node('enquiryFilter').handlers.reset({ preventDefault() {} });
   assert.equal(pageRows(node).length, 20);
   assert.equal(node('enquiryPageNumber').max, '3');

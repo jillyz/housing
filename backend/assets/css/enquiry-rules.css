@@ -7,6 +7,7 @@
 .rules-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .rules-heading h1 { font-size: 1.5rem; margin: 0; }
 .rules-list-scroll { max-width: 100%; }
+.rules-example-views { display: flex; flex-wrap: wrap; gap: .5rem; }
 .rules-pager, .rules-page-size, .rules-page-jump { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .rules-pager { justify-content: space-between; gap: 1rem; padding-block: 1rem; border-top: 1px solid #d6e5e7; }
 .rules-page-size .form-select { width: auto; }
@@ -82,8 +83,11 @@
 body.enquiry-rules-page .tooltip-inner { max-width: 22rem; text-align: left; font-size: var(--rule-font-min); line-height: 1.65; }
 .rules-personal-table td { vertical-align: top; }
 .enquiry-rules-page .rules-personal-table .rules-member-row--declared > td { --bs-table-bg: #fff; background-color: #fff; }
-.enquiry-rules-page .rules-personal-table .rules-member-row--unlisted > td { --bs-table-bg: #fff7e6; background-color: #fff7e6; }
+.enquiry-rules-page .rules-personal-table .rules-member-row--unlisted > td,
+.enquiry-rules-page .rules-spouse-summary-table .rules-member-row--unlisted > td,
+.enquiry-rules-page .rules-other-members-table .rules-member-row--unlisted > td { --bs-table-bg: #fff7e6; background-color: #fff7e6; }
 #otherCaseMembers .rules-member-row--declared > td { --bs-table-bg: #fff0e3; background-color: #fff0e3; }
+.enquiry-rules-page .rules-personal-table .rules-member-row--excluded > td { --bs-table-bg: #fff0e3; background-color: #fff0e3; }
 .rules-property-boolean { font-size: 1.25rem; }
 .rules-property-no { color: #8b969d; }
 .rules-housing-summary { border: 1px solid #d5e3e4; border-radius: .35rem; }
@@ -120,12 +124,23 @@ body.enquiry-rules-page.scrollDown .sticky-top-scroll { top: 85px; }
   .enquiry-rules-page .rules-personal-table th { font-size: var(--rule-font-min); }
   .rules-personal-table th, .rules-personal-table td, .rules-other-members-table th, .rules-other-members-table td, .rules-welfare-table th, .rules-welfare-table td { padding-inline: .6rem; }
   .rules-personal-table th:first-child, .rules-other-members-table th:first-child, .rules-welfare-table th:first-child { width: 8%; }
+  .rules-spouse-summary-table th:first-child { width: 12rem; }
   .rules-personal-table th:last-child { width: 27%; }
   .rules-personal-table th:nth-child(2), .rules-other-members-table th:nth-child(2) { width: 10%; }
   .rules-personal-table th:nth-child(3) { width: 12%; }
   .rules-personal-table th:nth-child(4) { width: 10%; }
   .rules-personal-table th:nth-child(5), .rules-personal-table th:nth-child(7) { width: 9%; }
   .rules-personal-table th:nth-child(6) { width: 15%; }
+  .rules-personal-table--review { min-width: 1200px; }
+  .rules-personal-table--review th:first-child { width: 7%; }
+  .rules-personal-table--review th:nth-child(2) { width: 8%; }
+  .rules-personal-table--review th:nth-child(3) { width: 18%; }
+  .rules-personal-table--review th:nth-child(4) { width: 10%; }
+  .rules-personal-table--review th:nth-child(5) { width: 9%; }
+  .rules-personal-table--review th:nth-child(6) { width: 7%; }
+  .rules-personal-table--review th:nth-child(7) { width: 12%; }
+  .rules-personal-table--review th:nth-child(8) { width: 7%; }
+  .rules-personal-table--review th:last-child { width: 22%; }
   .enquiry-rules-page .rules-personal-table td[data-th="身分證字號"], .enquiry-rules-page .rules-personal-table td[data-th="生日"] { white-space: nowrap; overflow-wrap: normal; font-size: var(--rule-font-min); }
   .rules-property-scroll { overflow-x: auto; }
   .rules-property-table { table-layout: auto; }
@@ -163,6 +178,8 @@ body.enquiry-rules-page.scrollDown .sticky-top-scroll { top: 85px; }
   .rules-personal-table td[data-th="註記"]:empty { display: none; }
   .rules-personal-table td[data-th="直系親屬初判"]:empty { display: none; }
   .rules-personal-table .rules-member-row--unlisted td:empty { display: none; }
+  .rules-personal-table .rules-member-row--excluded td:empty,
+  .rules-personal-table td[data-th="提醒"]:empty { display: none; }
   .rules-personal-table td[data-th="註記"]::before { display: block; margin-bottom: .5rem; }
 }
 @media (max-width: 575.98px) {

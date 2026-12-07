@@ -121,7 +121,9 @@ test('公同共有須同時有註記及原始持分為1，缺漏不當成無，�
   applicant.properties.push({ ...property, shareDenominator: 1 });
   assert.equal(report.row(record)[17], 1, '已有確定符合者時不受其他缺漏影響');
   applicant.properties = [];
-  model.people(record).find(p => p.caseRequired === false).properties = [{ ...property, shareDenominator: 1 }];
+  const lodger = JSON.parse(JSON.stringify(model.people(model.cases[0]).find(p => p.caseRequired === false)));
+  record.households[0].members.push(lodger);
+  lodger.properties = [{ ...property, shareDenominator: 1 }];
   assert.equal(report.row(record)[17], 2);
 });
 
@@ -149,7 +151,9 @@ test('不動產金額嚴格低於限額為V；排除項目V代表存在土地或
   applicant.properties = [{ ...property, type: '房屋', landUse: '道路用地' }];
   assert.equal(report.row(record)[19], '!', '此欄只檢查土地與田賦');
   applicant.properties = [];
-  model.people(record).find(p => p.caseRequired === false).properties = [{ ...property, landUse: '道路用地' }];
+  const lodger = JSON.parse(JSON.stringify(model.people(model.cases[0]).find(p => p.caseRequired === false)));
+  record.households[0].members.push(lodger);
+  lodger.properties = [{ ...property, landUse: '道路用地' }];
   assert.equal(report.row(record)[19], '!');
 });
 
@@ -170,6 +174,25 @@ test('設籍僅判斷申請人，區別同縣市不同區、異縣市、未滿�
   assert.deepEqual(Array.from(report.row(model.cases[7]).slice(5, 7)), ['V', 'V']);
   model.people(model.cases[7]).find(p => p.key === model.cases[7].spouse).registration = null;
   assert.deepEqual(Array.from(report.row(model.cases[7]).slice(5, 7)), ['V', 'V']);
+});
+
+test('已由完整申請人戶確認分戶時即匯出V，缺配偶統號不清空；來源不足才留白', () => {
+  const { model, report } = setup();
+  for (const record of model.cases.slice(1, 4)) {
+    assert.equal(report.row(record)[7], 'V', '已知婚姻狀況有偶');
+    assert.equal(report.row(record)[8], 'V', '完整申請人戶名單確認配偶不在戶內，分戶已知');
+    const supplemented = JSON.parse(JSON.stringify(record));
+    supplemented.declared = model.requiredKeys(supplemented);
+    assert.equal(report.row(supplemented)[8], 'V', '補齊配偶統號後，分戶結果一致');
+    const partial = JSON.parse(JSON.stringify(record));
+    partial.households[0].complete = false;
+    assert.equal(report.row(partial)[8], '', '名單不完整不能依姓名未出現推定分戶');
+  }
+  assert.equal(report.row(model.cases[4])[8], '!', '已查得配偶同戶');
+  assert.equal(report.row(model.cases[6])[8], 'V', '已填配偶且已查得配偶戶');
+  const unknownName = JSON.parse(JSON.stringify(model.cases[4]));
+  model.people(unknownName).find(person => person.key === unknownName.applicant).spouseName = '';
+  assert.equal(report.row(unknownName)[8], '', '缺明確配偶姓名才保留未知');
 });
 test('子女人數依父母姓名和未成年年齡比對，不依稱謂或胎兒數推定', () => {
   const { model, report } = setup();
@@ -195,6 +218,26 @@ test('查調中和待補齊的未查資料留白，不輸出未填列者隱藏�
   assert.equal(extra[10], '');
   assert.ok(extra.slice(12).every(value => value === ''), '多列成員未排除前不匯出財務及租金初判');
 });
+test('新增來源未知案例不匯出否或財務結論，無偶與補正完成可正確匯出', () => {
+  const { model, report } = setup();
+  for (const number of [12, 13, 14, 15, 16, 17, 19, 20, 21, 22]) {
+    const record = model.cases[number - 1];
+    const row = report.row(record);
+    assert.ok(row.slice(12).every(value => value === ''), record.id);
+    const corrected = report.row(model.correctedCase(record));
+    assert.equal(corrected[12], 'V', `${record.id} 補正後總所得`);
+    assert.equal(corrected[13], 'V', `${record.id} 補正後平均所得`);
+    if ([13, 14].includes(number)) assert.equal(row[8], 'V', '配偶戶失敗或待回傳不清除已確認分戶');
+    if ([20, 21].includes(number)) assert.equal(row[8], '', '同名或申請人戶不完整時分戶未知');
+    if (number === 19) assert.deepEqual(Array.from(row.slice(7, 9)), ['', ''], '婚姻未取得不可輸出無偶');
+  }
+  const single = report.row(model.cases[17]);
+  assert.deepEqual(Array.from(single.slice(7, 9)), ['!', '!']);
+  assert.equal(single[12], 'V');
+  assert.equal(single[13], 'V');
+  assert.doesNotMatch(single.join('\n'), /劉欣慧/);
+});
+
 test('實際 xlsx 往返讀取保留多行、欄位次序、數字型人數、凍結及篩選', async () => {
   const { model, report, Excel } = setup(true);
   const publicRecord = JSON.parse(JSON.stringify(model.cases[5]));

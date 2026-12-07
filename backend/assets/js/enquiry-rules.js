@@ -72,7 +72,7 @@
       const checks = model.assessment(record);
       const cellState = state === '查調中' ? 'loading' : state === '成員未完備' ? 'waiting' : '';
       const action = model.canView(record) ? `<a class="btn btn-sm btn-outline-primary" href="enquiry-detail.html?case=${encodeURIComponent(record.id)}" aria-label="查看案件 ${escape(record.id)} 詳細資料">查看詳細</a>` : '';
-      const cells = [`<span class="rules-case-id">${escape(record.id)}${hint(`${record.scenario}：${record.description}`, 'fa-circle-question', 'rules-info')}</span>`, escape(model.people(record).find(p => p.key === record.applicant).name), escape(record.housing), escape(record.agency), badge(state, state === '查調中' ? 'loading' : state === '成員未完備' ? 'pending' : ''), ...columns.map(column => cellState ? '' : column.key === 'noOwnedHousing' ? housingIcon(model.selfOwnedHousing(record), column.label) : column.key === 'rentTier' ? rentTier(checks?.find(check => check.key === column.key)) : resultIcon(checks?.find(check => check.key === column.key), state, column.label)), action];
+      const cells = [`<span class="rules-case-id">${escape(record.id)}${hint(`${record.exampleLabel ? record.exampleLabel + '｜' : ''}${record.scenario}：${record.description}`, 'fa-circle-question', 'rules-info')}</span>`, escape(model.people(record).find(p => p.key === record.applicant).name), escape(record.housing), escape(record.agency), badge(state, state === '查調中' ? 'loading' : state === '成員未完備' ? 'pending' : ''), ...columns.map(column => cellState ? '' : column.key === 'noOwnedHousing' ? housingIcon(model.selfOwnedHousing(record), column.label) : column.key === 'rentTier' ? rentTier(checks?.find(check => check.key === column.key)) : resultIcon(checks?.find(check => check.key === column.key), state, column.label)), action];
       return `<tr data-case-id="${escape(record.id)}">${cells.map((cell, i) => `<td data-th="${labels[i]}"${i >= 5 && i < labels.length - 1 ? ` class="rules-result-cell${cellState ? ' rules-result-cell--' + cellState : ''}"${cellState ? ` aria-label="${labels[i]}：${state}"` : ''}` : ''}>${cell}</td>`).join('')}</tr>`;
     }).join('')}</tbody></table>`;
   }
@@ -88,22 +88,37 @@
     const pageSizeSelect = document.getElementById('enquiryPageSize');
     const pagination = document.getElementById('enquiryPagination');
     const pageNumber = document.getElementById('enquiryPageNumber');
+    const representativeButton = document.getElementById('enquiryRepresentativeCases');
+    const allCasesButton = document.getElementById('enquiryAllCases');
     let exportRecords = [];
     let exporting = false;
     let pageSize = 20;
     let page = 1;
     const params = new URLSearchParams(location.search);
+    let exampleView = params.get('examples') === 'all' ? 'all' : 'representative';
+    let appliedFilters;
     keyword.value = params.get('q') || '';
     agency.value = params.get('agency') || '';
     stage.value = params.get('stage') || '';
     function applyFilters() {
-      const query = keyword.value.trim().toLocaleLowerCase('zh-TW');
-      const spouseMissing = record => record.marriage === '有偶' && !model.spouseCheck(record)?.member;
-      const records = [...model.cases].sort((a, b) => Number(spouseMissing(b)) - Number(spouseMissing(a))).filter(record => {
+      appliedFilters = { query: keyword.value.trim(), agency: agency.value, stage: stage.value };
+      renderFilteredRecords();
+    }
+    function updateUrl() {
+      const next = new URLSearchParams();
+      if (appliedFilters.query) next.set('q', appliedFilters.query);
+      if (appliedFilters.agency) next.set('agency', appliedFilters.agency);
+      if (appliedFilters.stage) next.set('stage', appliedFilters.stage);
+      if (exampleView === 'all') next.set('examples', 'all');
+      history.replaceState(null, '', `${location.pathname}${next.size ? '?' + next : ''}`);
+    }
+    function renderFilteredRecords() {
+      const query = appliedFilters.query.toLocaleLowerCase('zh-TW');
+      const records = model.exampleCases(exampleView).filter(record => {
         const applicant = model.people(record).find(p => p.key === record.applicant);
-        return (!query || [record.id, applicant.name, record.scenario, record.description].some(v => v.toLocaleLowerCase('zh-TW').includes(query)))
-          && (!agency.value || record.agency === agency.value)
-          && (!stage.value || ({ '查調完成': 'complete', '成員未完備': 'members', '查調中': 'querying' })[model.status(record)] === stage.value);
+        return (!query || [record.id, applicant.name, record.scenario, record.description, record.exampleGroup || '', record.exampleRule || ''].some(v => v.toLocaleLowerCase('zh-TW').includes(query)))
+          && (!appliedFilters.agency || record.agency === appliedFilters.agency)
+          && (!appliedFilters.stage || ({ '查調完成': 'complete', '成員未完備': 'members', '查調中': 'querying' })[model.status(record)] === appliedFilters.stage);
       });
       exportRecords = records;
       page = 1;
@@ -136,10 +151,17 @@
       const start = (page - 1) * pageSize;
       const end = Math.min(start + pageSize, total);
       exportButton.disabled = exporting || total === 0;
-      summary.textContent = total ? `顯示第 ${amount(start + 1)}–${amount(end)} 筆，共 ${amount(total)} 筆查調案件（第 ${amount(page)}／${amount(pages)} 頁）` : '共 0 筆查調案件';
+      const scopeName = exampleView === 'all' ? '全部案例' : '代表案例';
+      summary.textContent = `${scopeName}｜` + (total ? `顯示第 ${amount(start + 1)}–${amount(end)} 筆，共 ${amount(total)} 筆查調案件（第 ${amount(page)}／${amount(pages)} 頁）` : '共 0 筆查調案件');
+      representativeButton.textContent = `代表案例（${model.exampleCases().length}）`;
+      allCasesButton.textContent = `全部案例（${model.exampleCases('all').length}）`;
+      representativeButton.ariaPressed = String(exampleView === 'representative');
+      allCasesButton.ariaPressed = String(exampleView === 'all');
+      representativeButton.className = `btn ${exampleView === 'representative' ? 'btn-primary' : 'btn-outline-primary'}`;
+      allCasesButton.className = `btn ${exampleView === 'all' ? 'btn-primary' : 'btn-outline-primary'}`;
       renderPager(pages);
       disposeTips();
-      document.getElementById('enquiryCaseList').innerHTML = total ? listTable(exportRecords.slice(start, end)) : '<p class="text-center py-5 rules-empty" role="status">查無符合條件的案件，請調整查詢條件或重設。</p>';
+      document.getElementById('enquiryCaseList').innerHTML = total ? listTable(exportRecords.slice(start, end)) : `<p class="text-center py-5 rules-empty" role="status">查無符合條件的案件，請調整查詢條件${exampleView === 'representative' ? '、切換全部案例' : ''}或重設。</p>`;
       activateTips();
     }
     function goToPage(number) {
@@ -169,19 +191,23 @@
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const next = new URLSearchParams();
-      if (keyword.value.trim()) next.set('q', keyword.value.trim());
-      if (agency.value) next.set('agency', agency.value);
-      if (stage.value) next.set('stage', stage.value);
-      history.replaceState(null, '', `${location.pathname}${next.size ? '?' + next : ''}`);
       applyFilters();
+      updateUrl();
     });
     form.addEventListener('reset', event => {
       event.preventDefault();
       keyword.value = agency.value = stage.value = '';
-      history.replaceState(null, '', location.pathname);
       applyFilters();
+      updateUrl();
     });
+    function selectExampleView(view) {
+      if (exampleView === view) return;
+      exampleView = view;
+      renderFilteredRecords();
+      updateUrl();
+    }
+    representativeButton.addEventListener('click', () => selectExampleView('representative'));
+    allCasesButton.addEventListener('click', () => selectExampleView('all'));
     exportButton.addEventListener('click', async () => {
       if (exporting || !exportRecords.length) return;
       exporting = true;
@@ -203,16 +229,18 @@
 
   function initDetail() {
     const params = new URLSearchParams(location.search);
-    const record = model.cases.find(c => c.id === (params.get('case') || model.cases[0].id));
+    let record = model.cases.find(c => c.id === (params.get('case') || model.exampleCases()[0].id));
     const root = document.getElementById('detailBody');
     if (!record) {
       document.getElementById('detailStatus').textContent = '查無案件';
       root.innerHTML = '<div class="rules-warning" role="alert">查無此案件情境，請返回列表選擇案件。</div>';
       return;
     }
+    const listHref = model.isRepresentative(record) ? 'enquiry-hub.html' : 'enquiry-hub.html?examples=all';
+    document.querySelectorAll('a[href="enquiry-hub.html"]').forEach(link => { link.href = listHref; });
     if (!model.canView(record)) {
       document.getElementById('detailStatus').innerHTML = badge('查調中', 'loading');
-      root.innerHTML = '<div class="rules-scope" role="status"><strong>查調中，暫不開放明細</strong><p class="mt-2 mb-0">案件資料仍在回傳中，請待查調完成後再檢視。</p></div><a href="enquiry-hub.html" class="btn btn-outline-primary align-self-start">返回案件列表</a>';
+      root.innerHTML = `<div class="rules-scope" role="status"><strong>查調中，暫不開放明細</strong><p class="mt-2 mb-0">案件資料仍在回傳中，請待查調完成後再檢視。</p></div><a href="${listHref}" class="btn btn-outline-primary align-self-start">返回案件列表</a>`;
       return;
     }
     const historyState = window.EnquiryRuleHistory.select(record, params);
@@ -222,29 +250,46 @@
       root.innerHTML = '<p class="rules-warning" role="alert">此批次不存在或已超過保存期限，請返回目前採用版本。</p>';
       return;
     }
+    record = historyState.selected.record || record;
     const declared = [...historyState.selected.declared];
     const kinship = model.linealKinship(record, declared);
     const population = model.population(record, declared);
-    const supplemented = !model.ready(record) && model.ready(record, declared);
+    const supplemented = historyState.supplemented && historyState.selected.current;
     const complete = model.ready(record, declared);
     const missing = model.missing(record, declared);
     const applicant = model.people(record).find(p => p.key === record.applicant);
     const spouse = model.spouseCheck(record, declared);
+    const applicantHome = record.households.find(h => h.members.some(p => p.key === record.applicant));
+    const householdPendingReason = !['有偶', '無偶'].includes(record.marriage) ? '申請人婚姻狀況尚未取得，待補正後確認是否須查配偶戶籍。'
+      : applicantHome?.complete === false ? '申請人戶籍名單尚未完整，待資料齊備後核對成員及配偶是否分戶。'
+      : spouse && !spouse.householdKnown
+      ? spouse.ambiguous ? '配偶姓名無法唯一比對，須補正配偶統號（身分證字號）後核對，不能自行指定同名者。'
+        : spouse.separate === false ? '申請人戶籍名單尚未完整，待資料齊備後核對成員。'
+        : spouse.separate === null ? '配偶姓名或申請人戶籍名單不足，尚無法判定同戶或分戶。'
+          : spouse.householdStatus === 'ERROR' ? '配偶已確認分戶；配偶戶籍查詢失敗，待重查成功後核對。'
+            : spouse.householdStatus === 'PENDING' ? '配偶已確認分戶；配偶戶籍待回傳，尚無法核對其戶內成員。'
+          : spouse.idNumber ? '配偶已確認分戶，配偶戶籍資料尚未查得。'
+            : '配偶已確認分戶；缺少配偶統號（身分證字號），尚無法查詢配偶戶籍。'
+      : '';
     const otherMembers = orderMembers(record, model.otherCaseMembers(record, declared));
-    const memberIssues = [missing.length ? `尚有 ${missing.length} 位成員待補齊` : '', otherMembers.length ? `有 ${otherMembers.length} 位多列成員待排除` : ''].filter(Boolean);
+    const excludedMembers = [...otherMembers, ...model.excludedHouseholdMembers(record, declared)];
+    const undeterminedMembers = orderMembers(record, model.undeterminedCaseMembers(record, declared));
+    const memberIssues = [missing.length ? `尚有 ${missing.length} 位成員待補齊` : '', undeterminedMembers.length ? `有 ${undeterminedMembers.length} 位成員戶籍歸屬無法判定` : '', excludedMembers.length ? `有 ${excludedMembers.length} 位多列成員待排除` : '', !complete && householdPendingReason ? '必要戶籍資料待確認' : ''].filter(Boolean);
     const status = document.getElementById('detailStatus');
     status.innerHTML = complete ? badge('查調完成') : badge('成員未完備', 'pending');
     document.title = `${record.id}｜${record.scenario}｜查調案件詳細資料`;
     const notices = complete
       ? '<div class="rules-success" role="status"><strong>案件成員齊全，查調完成。</strong></div>'
-      : `<div class="rules-warning" role="status"><h2>${memberIssues.join('；') || '案件成員待確認'}</h2><ul>${missing.map(p => `<li>${escape(p.name)}${p.key === record.spouse ? '（申請人配偶）' : '（家庭成員）'}：待補齊</li>`).join('')}${otherMembers.map(p => `<li>${escape(p.name)}（多列案件成員）：待排除</li>`).join('')}</ul></div>`;
+      : `<div class="rules-warning" role="status"><h2>${memberIssues.join('；') || '案件成員待確認'}</h2><ul>${missing.map(p => `<li>${escape(p.name)}${p.key === record.spouse ? '（申請人配偶）' : '（家庭成員）'}：待補齊</li>`).join('')}${undeterminedMembers.map(p => `<li>${escape(p.name)}：戶籍歸屬無法判定，待必要戶籍資料齊備後核對</li>`).join('')}${excludedMembers.map(p => `<li>${escape(p.name)}（多列案件成員）：待排除</li>`).join('')}${householdPendingReason ? `<li>${escape(householdPendingReason)}</li>` : ''}</ul></div>`;
     const overview = fields([['統一案件編號', record.id], ['申請人', applicant.name], ['申請時間', '2026/11/18 09:30'], ['查調基準日', '2026/11/18'], ['申請社宅', record.housing], ['申請房型', record.roomType], ['社宅所在縣市行政區', `${model.cityNames[record.cityCode] || record.cityCode}${record.housingDistrict}`], ['權責機關', record.agency]])
       + `<h3 class="rules-members-heading">案件成員</h3><p class="rules-population">總人數：<strong>${population.total} 人</strong>（含胎兒）</p>`
       + table(['姓名', '與申請人關係', '身分證字號', '是否同意授權查調'], orderMembers(record, model.people(record).filter(p => declared.includes(p.key))).map(p => [escape(p.name) + (p.fetus ? `<small class="rules-muted d-block">胎兒 ${p.fetus} 人</small>` : ''), relationCell(model.relationship(record, p.key, declared)), escape(p.idNumber), (record.authorizations.find(a => a.key === p.key)?.consent === true || supplemented && !record.declared.includes(p.key)) ? '<span class="text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>是</span>' : '否']), '案件成員與申請人關係及授權查調狀態');
-    const family = `<div class="rules-scope mb-4">申請人婚姻狀況：<strong>${escape(record.marriage)}</strong>${spouse ? `　｜　申請人配偶姓名：<strong>${escape(spouse.name)}</strong>（${spouse.separate ? '分戶' : '同戶'}）　｜　${spouse.member ? '配偶已填列' : relationCell('未填列')}` : ''}</div>`
+    const family = `<div class="rules-scope mb-4">申請人婚姻狀況：<strong>${escape(record.marriage)}</strong>${spouse ? `　｜　申請人配偶姓名：<strong>${escape(spouse.name)}</strong>（${spouse.separate === null ? '是否分戶無法判定' : spouse.separate ? '分戶' : '同戶'}）　｜　${spouse.member ? '配偶已填列' : relationCell('未填列')}` : ''}</div>`
       //+ '<p class="rules-muted mb-3">直系親屬初判：依已回傳父母姓名比對，符合申請人或配偶任一方的直系關係即顯示「是」；本人、配偶及無法判定者留白。</p>'
-      + model.householdView(record, declared).map(h => `<div class="rules-household"><h3>${escape(h.label)}</h3>${personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
-      + (otherMembers.length ? `<div class="rules-household" id="otherCaseMembers"><h3>非申請人戶、非配偶戶</h3>${table(['姓名', '與申請人關係', '提醒'], otherMembers.map(p => [escape(p.name), relationCell(p.relation), '<span class="rules-unfilled">案件多列成員，須排除</span>']), '非申請人戶、非配偶戶的案件成員', 'rules-other-members-table', () => 'rules-member-row--declared')}</div>` : '');
+      + model.householdView(record, declared).map(h => `<div class="rules-household"${h.summaryOnly ? ' data-household-summary="spouse"' : ''}><h3>${escape(h.label)}</h3>${h.summaryOnly ? table(['姓名', '與申請人關係'], h.members.map(p => [escape(p.name) + (p.unlistedSpouse ? ' <span class="rules-unfilled ms-2">未填列</span>' : ''), '配偶']), '配偶姓名與申請人關係（戶籍名單尚未取得）', 'rules-spouse-summary-table', () => h.members[0].unlistedSpouse ? 'rules-member-row--unlisted' : '') : personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
+      + (householdPendingReason ? `<div class="rules-scope mb-4" role="status">${escape(householdPendingReason)}</div>` : '')
+      + (otherMembers.length ? `<div class="rules-household" id="otherCaseMembers"><h3>非申請人戶籍、非配偶戶籍</h3>${table(['姓名', '與申請人關係', '提醒'], otherMembers.map(p => [escape(p.name), relationCell(p.relation), '<span class="rules-unfilled">案件多列成員，須排除</span>']), '非申請人戶籍、非配偶戶籍的案件成員', 'rules-other-members-table', () => 'rules-member-row--declared')}</div>` : '')
+      + (undeterminedMembers.length ? `<div class="rules-household" id="undeterminedCaseMembers"><h3>戶籍歸屬無法判定</h3>${table(['姓名', '與申請人關係', '提醒'], undeterminedMembers.map(p => [escape(p.name), relationCell(p.relation), `<span class="rules-unfilled">戶籍歸屬待確認</span> ${spouse?.separate === true && !spouse.householdKnown ? '配偶戶籍尚未查得' : '必要戶籍資料尚未齊備'}`]), '戶籍歸屬無法判定的案件成員', 'rules-other-members-table', () => 'rules-member-row--unlisted')}</div>` : '');
     const summary = section('enquirySummary', '查調結果', comparison(record, declared));
     let html = `${steps(complete)}${notices}${section('caseInfo', '案件資料', overview)}${summary}${section('familyInfo', '家庭成員／共居者（戶政司）', family)}`;
     if (complete) {
@@ -265,7 +310,8 @@
         return [escape(p.name), `${amount(p.interest)} 元`, `${amount(p.prizeIncome)} 元`, `${amount(p.oneTimeIncome)} 元`, `${amount(value.total)} 元`];
       }), '案件成員動產明細') + `<div class="rules-total">全案動產價值合計<strong>${amount(totals.movable)} 元</strong><div class="rules-muted mt-2">動產價值 = (利息 ÷ ${amount(model.parameters.interestRate)}%) + 中獎所得 + 其他所得</div></div>`);
     }
-    html += `<div class="rules-toolbar pb-4"><a href="enquiry-hub.html" class="btn btn-outline-primary">返回案件列表</a>${!complete && !otherMembers.length ? '<button type="button" id="simulateComplete" class="btn btn-primary">模擬補齊成員並查調</button>' : supplemented ? `<a href="enquiry-detail.html?case=${encodeURIComponent(record.id)}" class="btn btn-outline-primary">還原成員未齊情境</a>` : ''}</div>`;
+    const correctionLabel = record.resolution ? '模擬資料回傳後重查' : excludedMembers.length ? '模擬補正名單並重查' : '模擬補齊成員並查調';
+    html += `<div class="rules-toolbar pb-4"><a href="${listHref}" class="btn btn-outline-primary">返回案件列表</a>${!complete && model.canCorrect(record) ? `<button type="button" id="simulateComplete" class="btn btn-primary">${correctionLabel}</button>` : supplemented ? `<a href="enquiry-detail.html?case=${encodeURIComponent(record.id)}" class="btn btn-outline-primary">還原原始情境</a>` : ''}</div>`;
     root.innerHTML = html;
     activateTips();
     document.getElementById('simulateComplete')?.addEventListener('click', () => {
@@ -303,10 +349,18 @@
   }
   function personalTable(members, kinship) {
     const headerLines = { '與申請人關係': '與申請人<br>關係', '與戶長關係': '與戶長<br>關係', '直系親屬初判': '直系親屬<br>初判' };
-    const rows = members.map(p => p.relation === '未填列'
-      ? [escape(p.name), relationCell(p.relation), '', '', escape(p.title), '', '', '']
-      : [escape(p.name), relationCell(p.relation), escape(p.idNumber), escape(p.birth), escape(p.title), parentCell(p), kinshipCell(kinship.get(p.key)), notesCell(p)]);
-    return `<div class="rules-personal-scroll">${table(['姓名', '與申請人關係', '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'], rows, '戶政個人資料與個人記事', 'rules-personal-table', index => members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared', label => headerLines[label] || escape(label))}</div>`;
+    const review = members.some(p => p.excluded);
+    const headers = ['姓名', '與申請人關係', ...(review ? ['提醒'] : []), '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'];
+    const rows = members.map(p => {
+      const cells = p.unlistedSpouse
+        ? [escape(p.name) + ' <span class="rules-unfilled ms-2">未填列</span>', '配偶', '', '', '', '', '', '']
+        : p.relation === '未填列' || p.excluded
+        ? [escape(p.name), relationCell(p.relation), '', '', escape(p.title), '', '', '']
+        : [escape(p.name), relationCell(p.relation), escape(p.idNumber), escape(p.birth), escape(p.title), parentCell(p), kinshipCell(kinship.get(p.key)), notesCell(p)];
+      if (review) cells.splice(2, 0, p.excluded ? '<span class="rules-unfilled">案件多列成員，須排除</span>' : '');
+      return cells;
+    });
+    return `<div class="rules-personal-scroll">${table(headers, rows, '戶政個人資料與個人記事', `rules-personal-table${review ? ' rules-personal-table--review' : ''}`, index => members[index].excluded ? 'rules-member-row--excluded' : members[index].unlistedSpouse || members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared', label => headerLines[label] || escape(label))}</div>`;
   }
   function parentCell(person) {
     const parents = [['父', person.father], ['母', person.mother], ['養父', person.adoptiveFather], ['養母', person.adoptiveMother], ['雙親一', person.dualParent1], ['雙親二', person.dualParent2]]
