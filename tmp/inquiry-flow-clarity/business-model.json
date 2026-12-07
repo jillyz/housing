@@ -1,6 +1,6 @@
 {
-  "width": 1350,
-  "height": 3400,
+  "width": 1420,
+  "height": 5400,
   "offset": 100,
   "nodes": {
     "START": {
@@ -171,16 +171,16 @@
         "保留原成員，建立本案核對名單"
       ]
     },
-    "MEMBERS": {
-      "id": "MEMBERS",
+    "ROSTER_READY": {
+      "id": "ROSTER_READY",
       "x": 675,
       "y": 1550,
       "w": 440,
       "h": 140,
       "kind": "decision",
       "lines": [
-        "本案所需成員與資料",
-        "是否已齊全、可完成核對？"
+        "必要戶役政資料",
+        "已足以核對成員？"
       ]
     },
     "BATCH_PENDING": {
@@ -191,15 +191,39 @@
       "h": 132,
       "kind": "pending",
       "lines": [
-        "停止｜本批次待補正",
-        "本案所需成員／資料未齊",
-        "保留已取得戶役政資料"
+        "停止｜核對資料不足、待補正",
+        "保留已取得戶役政資料",
+        "不建立成員未完備通知"
+      ]
+    },
+    "MEMBERS": {
+      "id": "MEMBERS",
+      "x": 675,
+      "y": 1740,
+      "w": 440,
+      "h": 140,
+      "kind": "decision",
+      "lines": [
+        "成員核對是否通過？"
+      ]
+    },
+    "MEMBER_NOTICE": {
+      "id": "MEMBER_NOTICE",
+      "x": 1155,
+      "y": 1740,
+      "w": 330,
+      "h": 132,
+      "kind": "pending",
+      "lines": [
+        "成員未完備｜停止後續查調",
+        "保存差異、待辦及待寄通知",
+        "同一交易；每批次僅一次"
       ]
     },
     "ELIGIBLE": {
       "id": "ELIGIBLE",
       "x": 675,
-      "y": 1760,
+      "y": 1950,
       "w": 440,
       "h": 140,
       "kind": "decision",
@@ -211,7 +235,7 @@
     "NOT_REQUIRED": {
       "id": "NOT_REQUIRED",
       "x": 195,
-      "y": 1760,
+      "y": 1950,
       "w": 330,
       "h": 110,
       "kind": "saved",
@@ -223,7 +247,7 @@
     "INCLUSION_UNKNOWN": {
       "id": "INCLUSION_UNKNOWN",
       "x": 1155,
-      "y": 1760,
+      "y": 1950,
       "w": 330,
       "h": 110,
       "kind": "pending",
@@ -235,7 +259,7 @@
     "CONSENT": {
       "id": "CONSENT",
       "x": 675,
-      "y": 1940,
+      "y": 2130,
       "w": 440,
       "h": 140,
       "kind": "decision",
@@ -247,7 +271,7 @@
     "CONSENT_PENDING": {
       "id": "CONSENT_PENDING",
       "x": 195,
-      "y": 1940,
+      "y": 2130,
       "w": 330,
       "h": 110,
       "kind": "pending",
@@ -259,7 +283,7 @@
     "INQUIRE": {
       "id": "INQUIRE",
       "x": 675,
-      "y": 2110,
+      "y": 2300,
       "w": 490,
       "h": 100,
       "kind": "action",
@@ -271,7 +295,7 @@
     "SOURCE": {
       "id": "SOURCE",
       "x": 675,
-      "y": 2280,
+      "y": 2470,
       "w": 440,
       "h": 140,
       "kind": "decision",
@@ -283,7 +307,7 @@
     "SOURCE_FAILED": {
       "id": "SOURCE_FAILED",
       "x": 1155,
-      "y": 2280,
+      "y": 2470,
       "w": 330,
       "h": 126,
       "kind": "pending",
@@ -296,7 +320,7 @@
     "COLLECT": {
       "id": "COLLECT",
       "x": 675,
-      "y": 2470,
+      "y": 2660,
       "w": 490,
       "h": 100,
       "kind": "saved",
@@ -308,7 +332,7 @@
     "JUDGE": {
       "id": "JUDGE",
       "x": 675,
-      "y": 2640,
+      "y": 2830,
       "w": 440,
       "h": 140,
       "kind": "decision",
@@ -320,7 +344,7 @@
     "UNDETERMINED": {
       "id": "UNDETERMINED",
       "x": 1155,
-      "y": 2640,
+      "y": 2830,
       "w": 330,
       "h": 126,
       "kind": "pending",
@@ -333,7 +357,7 @@
     "ASSESS": {
       "id": "ASSESS",
       "x": 675,
-      "y": 2810,
+      "y": 3000,
       "w": 490,
       "h": 100,
       "kind": "ready",
@@ -345,7 +369,7 @@
     "WORKBENCH": {
       "id": "WORKBENCH",
       "x": 675,
-      "y": 2970,
+      "y": 3160,
       "w": 490,
       "h": 100,
       "kind": "saved",
@@ -354,16 +378,182 @@
         "保存批次快照、歷次及閱覽紀錄"
       ]
     },
+    "COMPLETE_GATE": {
+      "id": "COMPLETE_GATE",
+      "x": 675,
+      "y": 3350,
+      "w": 440,
+      "h": 160,
+      "kind": "decision",
+      "lines": [
+        "全部應查結果皆可用，",
+        "且初判／級距皆完成？"
+      ]
+    },
+    "NOT_COMPLETE": {
+      "id": "NOT_COMPLETE",
+      "x": 195,
+      "y": 3350,
+      "w": 330,
+      "h": 126,
+      "kind": "saved",
+      "lines": [
+        "未達完整完成通知條件",
+        "不建立完成通知",
+        "保存結果、待辦及缺漏"
+      ]
+    },
+    "COMPLETE_NOTICE": {
+      "id": "COMPLETE_NOTICE",
+      "x": 675,
+      "y": 3520,
+      "w": 490,
+      "h": 126,
+      "kind": "ready",
+      "lines": [
+        "查調及初判完成",
+        "保存 COMPLETED 與待寄通知",
+        "同一交易；每批次僅一次"
+      ]
+    },
     "FINISH": {
       "id": "FINISH",
       "x": 675,
-      "y": 3110,
+      "y": 3690,
       "w": 490,
-      "h": 92,
+      "h": 100,
       "kind": "terminal",
       "lines": [
         "結束｜本批次處理完成",
-        "結果及待辦已保存"
+        "結果已保存，不等待寄信"
+      ]
+    },
+    "NOTICE_QUEUE": {
+      "id": "NOTICE_QUEUE",
+      "x": 675,
+      "y": 3950,
+      "w": 490,
+      "h": 126,
+      "kind": "notification",
+      "lines": [
+        "待寄通知佇列",
+        "成員未完備／查調及初判完成",
+        "每批次一筆；不重複建立"
+      ]
+    },
+    "SCHEDULE": {
+      "id": "SCHEDULE",
+      "x": 675,
+      "y": 4140,
+      "w": 490,
+      "h": 144,
+      "kind": "notification",
+      "lines": [
+        "每 10 分鐘彙整待寄事件",
+        "依機關＋完整有序收件清單分組",
+        "TO、CC 地址與順序皆相同才合併",
+        "每封最多 100 筆案件批次"
+      ]
+    },
+    "SEND_EMAIL": {
+      "id": "SEND_EMAIL",
+      "x": 675,
+      "y": 4340,
+      "w": 490,
+      "h": 144,
+      "kind": "notification",
+      "lines": [
+        "寄送案件查調結果彙整 Email",
+        "TO：第一筆主承辦",
+        "CC：其餘主管／窗口",
+        "內含案件摘要及工作臺連結"
+      ]
+    },
+    "EMAIL_RESULT": {
+      "id": "EMAIL_RESULT",
+      "x": 675,
+      "y": 4540,
+      "w": 440,
+      "h": 140,
+      "kind": "decision",
+      "lines": [
+        "所有收件人",
+        "是否均已接受郵件？"
+      ]
+    },
+    "RETRY_GATE": {
+      "id": "RETRY_GATE",
+      "x": 1155,
+      "y": 4540,
+      "w": 330,
+      "h": 174,
+      "kind": "decision",
+      "lines": [
+        "是否全部未接受，",
+        "屬暫時失敗且",
+        "尚未達 3 次嘗試？"
+      ]
+    },
+    "SENT": {
+      "id": "SENT",
+      "x": 675,
+      "y": 4720,
+      "w": 490,
+      "h": 100,
+      "kind": "ready",
+      "lines": [
+        "SENT｜寄送成功",
+        "保存寄送時間及收件結果"
+      ]
+    },
+    "RETRY_EMAIL": {
+      "id": "RETRY_EMAIL",
+      "x": 1155,
+      "y": 4760,
+      "w": 330,
+      "h": 126,
+      "kind": "notification",
+      "lines": [
+        "失敗後 30、60 分鐘重試",
+        "沿用原信件、TO／CC 及內容",
+        "不重新查調"
+      ]
+    },
+    "MANUAL_REVIEW": {
+      "id": "MANUAL_REVIEW",
+      "x": 1155,
+      "y": 4960,
+      "w": 330,
+      "h": 126,
+      "kind": "pending",
+      "lines": [
+        "失敗／部分成功／結果不明",
+        "停止整封自動重寄",
+        "保存原因，交人工核對"
+      ]
+    },
+    "DELIVERY_SAVED": {
+      "id": "DELIVERY_SAVED",
+      "x": 675,
+      "y": 4960,
+      "w": 490,
+      "h": 126,
+      "kind": "saved",
+      "lines": [
+        "保存整封及逐收件人寄送結果",
+        "不重跑查調、不變更資格初判"
+      ]
+    },
+    "NOTICE_END": {
+      "id": "NOTICE_END",
+      "x": 675,
+      "y": 5150,
+      "w": 490,
+      "h": 100,
+      "kind": "terminal",
+      "lines": [
+        "通知處理結束",
+        "寄送狀態與查調結果分開保存"
       ]
     }
   },
@@ -447,17 +637,27 @@
     ],
     [
       "ROSTER",
-      "MEMBERS"
+      "ROSTER_READY"
+    ],
+    [
+      "ROSTER_READY",
+      "BATCH_PENDING",
+      "不足"
+    ],
+    [
+      "ROSTER_READY",
+      "MEMBERS",
+      "足夠"
     ],
     [
       "MEMBERS",
-      "BATCH_PENDING",
-      "未齊"
+      "MEMBER_NOTICE",
+      "未通過"
     ],
     [
       "MEMBERS",
       "ELIGIBLE",
-      "齊全"
+      "通過"
     ],
     [
       "ELIGIBLE",
@@ -538,7 +738,86 @@
     ],
     [
       "WORKBENCH",
+      "COMPLETE_GATE"
+    ],
+    [
+      "COMPLETE_GATE",
+      "NOT_COMPLETE",
+      "否"
+    ],
+    [
+      "COMPLETE_GATE",
+      "COMPLETE_NOTICE",
+      "是"
+    ],
+    [
+      "NOT_COMPLETE",
       "FINISH"
+    ],
+    [
+      "COMPLETE_NOTICE",
+      "FINISH"
+    ],
+    [
+      "MEMBER_NOTICE",
+      "NOTICE_QUEUE",
+      "交排程",
+      "async"
+    ],
+    [
+      "COMPLETE_NOTICE",
+      "NOTICE_QUEUE",
+      "交排程",
+      "async"
+    ],
+    [
+      "NOTICE_QUEUE",
+      "SCHEDULE"
+    ],
+    [
+      "SCHEDULE",
+      "SEND_EMAIL"
+    ],
+    [
+      "SEND_EMAIL",
+      "EMAIL_RESULT"
+    ],
+    [
+      "EMAIL_RESULT",
+      "SENT",
+      "是"
+    ],
+    [
+      "EMAIL_RESULT",
+      "RETRY_GATE",
+      "否"
+    ],
+    [
+      "RETRY_GATE",
+      "RETRY_EMAIL",
+      "是"
+    ],
+    [
+      "RETRY_GATE",
+      "MANUAL_REVIEW",
+      "否"
+    ],
+    [
+      "RETRY_EMAIL",
+      "SEND_EMAIL",
+      "重試"
+    ],
+    [
+      "SENT",
+      "DELIVERY_SAVED"
+    ],
+    [
+      "MANUAL_REVIEW",
+      "DELIVERY_SAVED"
+    ],
+    [
+      "DELIVERY_SAVED",
+      "NOTICE_END"
     ]
   ],
   "phases": [
@@ -549,18 +828,23 @@
     ],
     [
       943,
-      707,
+      897,
       "第二階段｜建立與核對本案名單"
     ],
     [
-      1655,
+      1845,
       740,
       "第三階段｜每一人、每一項分別查調"
     ],
     [
-      2400,
-      820,
+      2590,
+      1180,
       "第四階段｜逐項初判及保存結果"
+    ],
+    [
+      3835,
+      1400,
+      "第五階段｜彙整通知承辦人及主管／窗口（獨立排程）"
     ]
   ]
 }
