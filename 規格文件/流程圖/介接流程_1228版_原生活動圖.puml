@@ -1,0 +1,172 @@
+@startuml
+' 社宅介接流程｜12/28 版。中文字型亦可改用 Microsoft JhengHei。
+' 白色為平台作業，藍色為資料交換，粉色為查調。跨前後台的作業標於管理平臺。
+skinparam defaultFontName Noto Sans CJK TC
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #43596A
+skinparam ArrowFontColor #344E63
+skinparam ArrowFontSize 15
+skinparam ArrowThickness 1.6
+skinparam swimlaneBorderColor #CCD7DE
+skinparam swimlaneBorderThickness 1
+skinparam swimlaneTitleBackgroundColor #223D51
+skinparam swimlaneTitleFontColor white
+skinparam swimlaneTitleFontSize 19
+skinparam swimlaneTitleFontStyle bold
+skinparam activity {
+  BackgroundColor white
+  BorderColor #668094
+  FontColor #142F43
+  FontSize 17
+  DiamondBackgroundColor #FFF2C8
+  DiamondBorderColor #BC812D
+  DiamondFontSize 16
+  DiamondFontStyle bold
+  BarColor #38566C
+  StartColor #234256
+  EndColor #234256
+}
+skinparam activityBorderThickness 1
+skinparam legendBackgroundColor white
+skinparam legendBorderColor white
+title <size:29><color:#193A51><b>社宅介接流程</b></color></size>　<size:18><color:#506779>12/28 版</color></size>
+legend top center
+  <back:#D4EBFF>　資料交換模組　</back>　<back:#FFDFE5>　查調模組　</back>　<back:#FFF2C8>　條件判斷　</back>　　<size:15>取號後分為三支：05 受理、06 審查查調、07 入住（接 08 退租）。</size>
+endlegend
+
+|#FFFFFF|　|
+|#F8FAFC|前台｜全國統一登記申請平臺|
+|#FFFFFF|後台｜管理平臺|
+|#F4F9FD|國都／六都平台|
+|#FFFAFA|查調機關|
+|#F4F9FD|國土署管考平台|
+
+' 左側八個階段僅作索引；上下的空行控制色塊高度，不代表流程動作。
+|　|
+split
+-[hidden]->
+#2D526B:\n\n\n\n<color:#DAEBF5><size:15><b>01</b></size></color>\n<color:white><size:20><b>　社宅資料　</b></size></color>\n\n\n\n\n;
+detach
+#2D526B:\n<color:#DAEBF5><size:15><b>02</b></size></color>\n<color:white><size:20><b>　招租消息　</b></size></color>\n\n;
+detach
+#2D526B:\n\n\n\n<color:#DAEBF5><size:15><b>03</b></size></color>\n<color:white><size:20><b>　開放申請　</b></size></color>\n\n\n\n\n;
+detach
+#2D526B:\n\n\n\n\n\n\n<color:#DAEBF5><size:15><b>04</b></size></color>\n<color:white><size:20><b>　　取號　　</b></size></color>\n\n\n\n\n\n\n;
+detach
+#296661:\n\n<color:#DAEBF5><size:15><b>05</b></size></color>\n<color:white><size:20><b>　　受理　　</b></size></color>\n\n;
+detach
+#296661:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<color:#DAEBF5><size:15><b>06</b></size></color>\n<color:white><size:20><b>　審查查調　</b></size></color>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n;
+detach
+#385470:\n\n\n<color:#DAEBF5><size:15><b>07</b></size></color>\n<color:white><size:20><b>　　入住　　</b></size></color>\n\n\n;
+detach
+#385470:\n\n\n<color:#DAEBF5><size:15><b>08</b></size></color>\n<color:white><size:20><b>　　退租　　</b></size></color>\n\n\n;
+detach
+split again
+-[hidden]->
+
+' 01 社宅資料
+|後台｜管理平臺|
+start
+:同步社宅資料;
+|國土署管考平台|
+#D4EBFF:<b>提供社宅資料</b>;
+|前台｜全國統一登記申請平臺|
+-> API;
+:<b>找社宅</b>｜顯示社宅資料;
+
+' 02 招租消息
+|國都／六都平台|
+#D4EBFF:<b>提供招租公告</b>（最新消息）;
+|前台｜全國統一登記申請平臺|
+-> API;
+:<b>首頁</b>｜上架招租資訊;
+
+' 03 開放申請
+|國都／六都平台|
+#D4EBFF:<b>提供招租時程</b>;
+|前台｜全國統一登記申請平臺|
+-> API;
+fork
+  :<b>訂閱管理</b>\n通知可申請;
+fork again
+  :<b>找社宅</b>\n開放前往申請;
+end fork
+|國都／六都平台|
+:民眾送審申請資料;
+
+' 04 取號；下列三個標籤分別對應左側同編號的階段。
+#D4EBFF:<b>申請取號</b>;
+|後台｜管理平臺|
+-> API 呼叫;
+:回傳<b>統一案件編號</b>\n<size:14>前後台共用</size>;
+|國都／六都平台|
+-> API 回傳;
+#D4EBFF:取得<b>統一案件編號</b>;
+split
+  #E4F3F0:<b>05</b>\n受理;
+  detach
+split again
+  #E4F3F0:<b>06</b>\n審查查調;
+  detach
+split again
+  #E6EFF7:<b>07</b>\n入住;
+  detach
+end split
+
+' 05 受理
+|國都／六都平台|
+#D4EBFF:提供案件進度｜<b>受理中</b>;
+|後台｜管理平臺|
+-> API;
+:更新案件進度｜<b>受理中</b>\n<size:14>前後台共用</size>;
+detach
+
+' 06 審查查調
+|國都／六都平台|
+#D4EBFF:<b>發送查調需求</b>;
+|後台｜管理平臺|
+-> API;
+#FFDFE5:介接戶役政資料;
+|查調機關|
+-> TRoad;
+#FFDFE5:<b>戶政司</b>｜提供戶役政資料;
+|後台｜管理平臺|
+-> TRoad;
+if (確認戶籍內家庭成員名單\n及查調同意情形) then (少填列／多填列)
+  :成員未齊備;
+  stop
+else (皆填列且皆同意)
+  ' 以表格列出平行查調項目，並無先後關係。
+  #FFDFE5:<b>平行查調三類資料</b>\n社福、所得、財產;
+  |查調機關|
+  #FFDFE5:<b>各機關提供查調資料</b>
+  |<#F2BAC4> <b>資料</b> |<#F2BAC4> <b>提供機關</b> |<#F2BAC4> <b>介接方式</b> |
+  |<#FFFFFF> 社福 |<#FFFFFF> 衛福部 |<#FFFFFF> SFTP |
+  | 所得 | 財政部 | TRoad |
+  |<#FFFFFF> 不動產 |<#FFFFFF> 財政部＋地政司 |<#FFFFFF> TRoad、API |
+  | 動產 | 財政部 | TRoad |;
+  |後台｜管理平臺|
+  -> 彙整查調結果;
+  :<b>資格初判</b>;
+  :匯出;
+  stop
+endif
+
+' 07 入住
+|國都／六都平台|
+#D4EBFF:提供案件進度｜<b>已入住</b>;
+|後台｜管理平臺|
+-> API;
+:更新案件進度｜<b>已入住</b>\n<size:14>前後台共用</size>;
+
+' 08 退租
+|國都／六都平台|
+#D4EBFF:提供案件進度｜<b>已退租</b>;
+|後台｜管理平臺|
+-> API;
+:更新案件進度｜<b>已退租</b>\n<size:14>前後台共用</size>;
+stop
+end split
+@enduml

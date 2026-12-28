@@ -1,0 +1,243 @@
+@startdot
+digraph Housing {
+  // 介接流程（12/28 版）｜PlantUML 的 DOT 模式，需 Graphviz（neato）。
+  // 以版面左上角為基準，pos="X,-Y!"；寬、高使用英吋（72 點 = 1 英吋）。
+  // 修改流程文字可直接編輯 label；無字的點只用於直角轉折與分流。
+  // 若本機無 Noto Sans CJK TC Bold，可改用 Microsoft JhengHei Bold。
+  graph [layout=neato, inputscale=72, overlap=true, splines=line, outputorder=nodesfirst,
+         bgcolor="white", pad=0.32, dpi=132, margin=0];
+  node [shape=box, pin=true, fixedsize=true, style=filled, margin=0,
+        fontname="Noto Sans CJK TC Bold", fontsize=17, fontcolor="#19384D",
+        fillcolor="white", color="#4B4746", penwidth=1.9];
+  edge [color="#496278", penwidth=1.7, arrowsize=0.85, arrowhead=normal];
+
+  // 圖名、閱讀方式與模組圖例
+  heading [label="社宅介接流程", pos="135,-38!", width=3.7500, height=0.8889, fontsize="44", fontcolor="#19384D", shape=plaintext, style=solid];
+  edition [label="12/28 版", pos="334,-42!", width=1.5278, height=0.5556, fontsize="21", fontcolor="#284C64", shape=plaintext, style=solid];
+  guide [label="由上往下看階段，沿箭頭看各平台如何交換資料。", pos="244,-89!", width=6.7778, height=0.4722, fontsize="18", fontcolor="#486277", shape=plaintext, style=solid];
+  key0 [label="資料交換模組", pos="1090,-56!", width=2.1389, height=0.5556, fillcolor="#D9EEFF", color="#70A9D3", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  key1 [label="查調模組", pos="1255,-56!", width=1.8472, height=0.5556, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  key2 [label="條件判斷", pos="1405,-56!", width=1.8472, height=0.5556, fillcolor="#FFF0C4", color="#CCA149", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+
+  // 階段與責任分欄。每列為獨立閱讀單位，05、06、07 是取號後三個事件分支。
+  col0 [label="階段", pos="66.0,-155!", width=1.7917, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  col1 [label="前台\n全國統一登記申請平臺", pos="264.0,-155!", width=3.6250, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  col2 [label="後台\n管理平臺", pos="568.0,-155!", width=4.7361, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  col3 [label="國都／六都平台", pos="879.0,-155!", width=3.8194, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  col4 [label="查調機關", pos="1159.0,-155!", width=3.8750, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  col5 [label="國土署管考平台", pos="1395.0,-155!", width=2.5972, height=0.9444, fillcolor="#19384D", color="#19384D", fontsize="20", fontcolor="#FFFFFF", penwidth=0];
+  row1 [label="", pos="811,-261.0!", width=18.8611, height=1.9306, fillcolor="#FFFFFF", color="#FFFFFF", fontsize="17", fontcolor="#121110", penwidth=0];
+  band1 [label="", pos="64,-261.0!", width=1.7778, height=1.8889, fillcolor="#284C64", color="#284C64", fontsize="17", fontcolor="#121110", penwidth=0];
+  num1 [label="01", pos="64,-246.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase1 [label="社宅資料", pos="64,-272.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row2 [label="", pos="811,-374.0!", width=18.8611, height=1.1806, fillcolor="#F6F9FB", color="#F6F9FB", fontsize="17", fontcolor="#121110", penwidth=0];
+  band2 [label="", pos="64,-374.0!", width=1.7778, height=1.1389, fillcolor="#284C64", color="#284C64", fontsize="17", fontcolor="#121110", penwidth=0];
+  num2 [label="02", pos="64,-359.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase2 [label="招租消息", pos="64,-385.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row3 [label="", pos="811,-514.5!", width=18.8611, height=2.6944, fillcolor="#FFFFFF", color="#FFFFFF", fontsize="17", fontcolor="#121110", penwidth=0];
+  band3 [label="", pos="64,-514.5!", width=1.7778, height=2.6528, fillcolor="#284C64", color="#284C64", fontsize="17", fontcolor="#121110", penwidth=0];
+  num3 [label="03", pos="64,-499.5!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase3 [label="開放申請", pos="64,-525.5!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row4 [label="", pos="811,-723.5!", width=18.8611, height=3.0833, fillcolor="#F6F9FB", color="#F6F9FB", fontsize="17", fontcolor="#121110", penwidth=0];
+  band4 [label="", pos="64,-723.5!", width=1.7778, height=3.0417, fillcolor="#284C64", color="#284C64", fontsize="17", fontcolor="#121110", penwidth=0];
+  num4 [label="04", pos="64,-708.5!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase4 [label="取號", pos="64,-734.5!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row5 [label="", pos="811,-880.0!", width=18.8611, height=1.2361, fillcolor="#FFFFFF", color="#FFFFFF", fontsize="17", fontcolor="#121110", penwidth=0];
+  band5 [label="", pos="64,-880.0!", width=1.7778, height=1.1944, fillcolor="#236561", color="#236561", fontsize="17", fontcolor="#121110", penwidth=0];
+  num5 [label="05", pos="64,-865.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase5 [label="受理", pos="64,-891.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row6 [label="", pos="811,-1209.0!", width=18.8611, height=7.8750, fillcolor="#F6F9FB", color="#F6F9FB", fontsize="17", fontcolor="#121110", penwidth=0];
+  band6 [label="", pos="64,-1209.0!", width=1.7778, height=7.8333, fillcolor="#236561", color="#236561", fontsize="17", fontcolor="#121110", penwidth=0];
+  num6 [label="06", pos="64,-1194.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase6 [label="審查查調", pos="64,-1220.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row7 [label="", pos="811,-1538.0!", width=18.8611, height=1.2361, fillcolor="#FFFFFF", color="#FFFFFF", fontsize="17", fontcolor="#121110", penwidth=0];
+  band7 [label="", pos="64,-1538.0!", width=1.7778, height=1.1944, fillcolor="#395573", color="#395573", fontsize="17", fontcolor="#121110", penwidth=0];
+  num7 [label="07", pos="64,-1523.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase7 [label="入住", pos="64,-1549.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  row8 [label="", pos="811,-1628.0!", width=18.8611, height=1.2361, fillcolor="#F6F9FB", color="#F6F9FB", fontsize="17", fontcolor="#121110", penwidth=0];
+  band8 [label="", pos="64,-1628.0!", width=1.7778, height=1.1944, fillcolor="#395573", color="#395573", fontsize="17", fontcolor="#121110", penwidth=0];
+  num8 [label="08", pos="64,-1613.0!", width=1.4444, height=0.3194, fontsize="15", fontcolor="#B5D6EA", shape=plaintext, style=solid];
+  phase8 [label="退租", pos="64,-1639.0!", width=1.7361, height=0.4583, fontsize="21", fontcolor="#FFFFFF", shape=plaintext, style=solid];
+  grid0 [label="", pos="396,-932!", width=0.0139, height=20.5833, fillcolor="#DCE5EB", color="#DCE5EB", fontsize="17", fontcolor="#121110", penwidth=0];
+  grid1 [label="", pos="740,-932!", width=0.0139, height=20.5833, fillcolor="#DCE5EB", color="#DCE5EB", fontsize="17", fontcolor="#121110", penwidth=0];
+  grid2 [label="", pos="1018,-932!", width=0.0139, height=20.5833, fillcolor="#DCE5EB", color="#DCE5EB", fontsize="17", fontcolor="#121110", penwidth=0];
+  grid3 [label="", pos="1300,-932!", width=0.0139, height=20.5833, fillcolor="#DCE5EB", color="#DCE5EB", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule0 [label="", pos="811,-331!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule1 [label="", pos="811,-417!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule2 [label="", pos="811,-612!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule3 [label="", pos="811,-835!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule4 [label="", pos="811,-925!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule5 [label="", pos="811,-1493!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule6 [label="", pos="811,-1583!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+  rule7 [label="", pos="811,-1673!", width=18.8611, height=0.0139, fillcolor="#CDDCE5", color="#CDDCE5", fontsize="17", fontcolor="#121110", penwidth=0];
+
+  // 01　社宅資料
+  start [label="", pos="441,-232!", width=0.1389, height=0.1389, fillcolor="#476278", color="#476278", shape=circle,penwidth=0];
+  sync [label="同步社宅資料", pos="568,-232!", width=2.6944, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  start -> sync;
+  supply [label="提供社宅資料", pos="1395,-232!", width=2.3333, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  sync -> supply;
+  backToFront [label="", pos="1395,-291!", shape=point, width=0, height=0, style=invis];
+  api1 [label="API", pos="568,-291!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  housing [label="找社宅｜顯示社宅資料", pos="264,-291!", width=3.2500, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  supply -> backToFront -> api1 [dir=none];
+  api1 -> housing;
+
+  // 02　招租消息
+  news [label="提供招租公告（最新消息）", pos="879,-374!", width=3.5278, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  api2 [label="API", pos="568,-374!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  publish [label="首頁｜上架招租資訊", pos="264,-374!", width=3.2500, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  news -> api2 [dir=none];
+  api2 -> publish;
+
+  // 03　開放申請。兩項前台作業同時開放，民眾在國都／六都平台送審。
+  schedule [label="提供招租時程", pos="879,-490!", width=3.2500, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  api3 [label="API", pos="568,-490!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  open1 [label="", pos="449,-459!", shape=point, width=0, height=0, style=invis];
+  open2 [label="", pos="449,-521!", shape=point, width=0, height=0, style=invis];
+  openFork [label="", pos="449,-490!", width=0.1389, height=0.1389, fillcolor="#476278", color="#476278", shape=circle,penwidth=0];
+  schedule -> api3 [dir=none];
+  api3 -> openFork;
+  notify [label="訂閱管理｜通知可申請", pos="273,-459!", width=3.1389, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  open [label="找社宅｜開放前往申請", pos="273,-521!", width=3.1389, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  openFork -> open1 [dir=none];
+  open1 -> notify;
+  openFork -> open2 [dir=none];
+  open2 -> open;
+  join1 [label="", pos="138,-459!", shape=point, width=0, height=0, style=invis];
+  join2 [label="", pos="138,-521!", shape=point, width=0, height=0, style=invis];
+  joinMid [label="", pos="138,-490!", width=0.1389, height=0.1389, fillcolor="#476278", color="#476278", shape=circle,penwidth=0];
+  turn1 [label="", pos="138,-574!", shape=point, width=0, height=0, style=invis];
+  submit [label="民眾送審申請資料", pos="879,-574!", width=3.2500, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  notify -> join1 -> joinMid [dir=none];
+  open -> join2 [dir=none];
+  joinMid -> join2 -> turn1 [dir=none];
+  turn1 -> submit;
+
+  // 04　取號，跨前後台的共同作業橫跨兩個欄位。
+  issue [label="回傳統一案件編號", pos="405,-655!", width=5.4444, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  req [label="申請取號", pos="879,-655!", width=3.2500, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  call [label="API 呼叫", pos="677,-655!", width=1.3056, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  req -> call [dir=none];
+  call -> issue;
+  receive [label="取得統一案件編號", pos="879,-718!", width=3.2500, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  ret [label="", pos="405,-718!", shape=point, width=0, height=0, style=invis];
+  resp [label="API 回傳", pos="677,-718!", width=1.3056, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  issue -> ret -> resp [dir=none];
+  resp -> receive;
+  caseFork [label="", pos="879,-759!", width=0.1389, height=0.1389, fillcolor="#476278", color="#476278", shape=circle,penwidth=0];
+  leftCase [label="", pos="630,-759!", shape=point, width=0, height=0, style=invis];
+  rightCase [label="", pos="1128,-759!", shape=point, width=0, height=0, style=invis];
+  receive -> caseFork [dir=none];
+  accepted [label="05　受理", pos="630,-796!", width=3.0833, height=0.5972, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  review [label="06　審查查調", pos="879,-796!", width=3.0833, height=0.5972, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  tenant [label="07　入住 → 08　退租", pos="1128,-796!", width=3.0833, height=0.5972, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  caseFork -> leftCase [dir=none];
+  leftCase -> accepted;
+  caseFork -> review;
+  caseFork -> rightCase [dir=none];
+  rightCase -> tenant;
+  branchNote [label="取得編號後，依事件進入對應階段：", pos="325,-796!", width=5.2083, height=0.4583, fontsize="17", fontcolor="#236561", shape=plaintext, style=solid];
+
+  // 05　受理
+  acceptSend [label="提供案件進度｜受理中", pos="879,-880!", width=3.4722, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  acceptAPI [label="API", pos="677,-880!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  acceptUpdate [label="更新案件進度｜受理中", pos="405,-880!", width=5.4444, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  acceptSend -> acceptAPI [dir=none];
+  acceptAPI -> acceptUpdate;
+
+  // 06　審查查調：戶役政、名單與同意、平行查調、資格初判
+  query [label="發送查調需求", pos="879,-969!", width=3.4722, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  household [label="介接戶役政資料", pos="541,-969!", width=2.8750, height=0.6389, fillcolor="#FFE2E8", color="#D599A7", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  api6 [label="API", pos="697,-969!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  query -> api6 [dir=none];
+  api6 -> household;
+  civil [label="戶政司｜提供戶役政資料", pos="1159,-1029!", width=3.5833, height=0.6389, fillcolor="#FFE2E8", color="#D599A7", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  turn6 [label="", pos="541,-1029!", shape=point, width=0, height=0, style=invis];
+  hreq [label="TRoad", pos="879,-1029!", width=1.0833, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  household -> turn6 -> hreq [dir=none];
+  hreq -> civil;
+  turn7 [label="", pos="1159,-1091!", shape=point, width=0, height=0, style=invis];
+  hresp [label="TRoad 回傳", pos="879,-1091!", width=1.5556, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  check [label="確認戶籍內家庭成員名單\n及查調同意情形", pos="568,-1091!", width=4.0833, height=0.9306, fillcolor="#FFF0C4", color="#CCA149", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  civil -> turn7 -> hresp [dir=none];
+  hresp -> check;
+  no [label="少填列或多填列｜成員未齊備", pos="550,-1176!", width=3.6806, height=0.5972, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="16", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  no1 [label="", pos="406,-1091!", shape=point, width=0, height=0, style=invis];
+  no2 [label="", pos="406,-1176!", shape=point, width=0, height=0, style=invis];
+  check -> no1 -> no2 [dir=none];
+  no2 -> no;
+  halt [label="", pos="711,-1176!", width=0.4861, height=0.4861, fillcolor="#FFFFFF", color="#121110", shape=circle, penwidth=2.2];
+  halt_center [label="", pos="711,-1176!", width=0.2917, height=0.2917, fillcolor="#121110", color="#121110", shape=circle, penwidth=0];
+  no -> halt;
+  ok3 [label="", pos="568,-1138!", shape=point, width=0, height=0, style=invis];
+  ok4 [label="", pos="737,-1138!", shape=point, width=0, height=0, style=invis];
+  ok5 [label="", pos="737,-1220!", shape=point, width=0, height=0, style=invis];
+  ok6 [label="", pos="422,-1220!", shape=point, width=0, height=0, style=invis];
+  yes [label="皆填列且皆同意查調", pos="564,-1220!", width=2.5694, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  check -> ok3 -> ok4 -> ok5 -> yes -> ok6 [dir=none];
+  socialBranch [label="", pos="422,-1260!", shape=point, width=0, height=0, style=invis];
+  social [label="社福資料", pos="568,-1260!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  socialWay [label="SFTP", pos="879,-1260!", width=1.5972, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  socialDept [label="衛福部", pos="1159,-1260!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  socialResult [label="", pos="1290,-1260!", shape=point, width=0, height=0, style=invis];
+  socialBranch -> social;
+  social -> socialWay [dir=none];
+  socialWay -> socialDept;
+  socialDept -> socialResult [dir=none];
+  incomeBranch [label="", pos="422,-1308!", shape=point, width=0, height=0, style=invis];
+  income [label="所得資料", pos="568,-1308!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  incomeWay [label="TRoad", pos="879,-1308!", width=1.5972, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  incomeDept [label="財政部", pos="1159,-1308!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  incomeResult [label="", pos="1290,-1308!", shape=point, width=0, height=0, style=invis];
+  incomeBranch -> income;
+  income -> incomeWay [dir=none];
+  incomeWay -> incomeDept;
+  incomeDept -> incomeResult [dir=none];
+  landBranch [label="", pos="422,-1356!", shape=point, width=0, height=0, style=invis];
+  land [label="財產｜不動產資料", pos="568,-1356!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  landWay [label="TRoad、API", pos="879,-1356!", width=1.5972, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  landDept [label="財政部＋地政司", pos="1159,-1356!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  landResult [label="", pos="1290,-1356!", shape=point, width=0, height=0, style=invis];
+  landBranch -> land;
+  land -> landWay [dir=none];
+  landWay -> landDept;
+  landDept -> landResult [dir=none];
+  propertyBranch [label="", pos="422,-1404!", shape=point, width=0, height=0, style=invis];
+  property [label="財產｜動產資料", pos="568,-1404!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  propertyWay [label="TRoad", pos="879,-1404!", width=1.5972, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  propertyDept [label="財政部", pos="1159,-1404!", width=3.2639, height=0.5417, fillcolor="#FFE2E8", color="#D599A7", fontsize="17", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  propertyResult [label="", pos="1290,-1404!", shape=point, width=0, height=0, style=invis];
+  propertyBranch -> property;
+  property -> propertyWay [dir=none];
+  propertyWay -> propertyDept;
+  propertyDept -> propertyResult [dir=none];
+  ok6 -> socialBranch -> incomeBranch -> landBranch -> propertyBranch [dir=none];
+  all [label="", pos="1290,-1456!", shape=point, width=0, height=0, style=invis];
+  assessment [label="資格初判", pos="644,-1456!", width=2.0000, height=0.5556, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  results [label="彙整查調結果", pos="879,-1456!", width=1.8194, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  socialResult -> incomeResult -> landResult -> propertyResult -> all -> results [dir=none];
+  results -> assessment;
+  export [label="匯出", pos="497,-1456!", width=1.3194, height=0.5556, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  assessment -> export;
+  done [label="", pos="415,-1456!", width=0.4861, height=0.4861, fillcolor="#FFFFFF", color="#121110", shape=circle, penwidth=2.2];
+  done_center [label="", pos="415,-1456!", width=0.2917, height=0.2917, fillcolor="#121110", color="#121110", shape=circle, penwidth=0];
+  export -> done;
+
+  // 07　入住與 08　退租
+  moveInSend [label="提供案件進度｜已入住", pos="879,-1538!", width=3.4722, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  moveInAPI [label="API", pos="677,-1538!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  moveInUpdate [label="更新案件進度｜已入住", pos="405,-1538!", width=5.4444, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  moveInSend -> moveInAPI [dir=none];
+  moveInAPI -> moveInUpdate;
+  moveOutSend [label="提供案件進度｜已退租", pos="879,-1628!", width=3.4722, height=0.6389, fillcolor="#D9EEFF", color="#70A9D3", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  moveOutAPI [label="API", pos="677,-1628!", width=0.7500, height=0.3611, fontsize="15", fontcolor="#315B79", shape=plaintext, style=solid];
+  moveOutUpdate [label="更新案件進度｜已退租", pos="405,-1628!", width=5.4444, height=0.6389, fillcolor="#FFFFFF", color="#8DA7B9", fontsize="18", fontcolor="#19384D", style="rounded,filled", penwidth=1.35];
+  moveOutSend -> moveOutAPI [dir=none];
+  moveOutAPI -> moveOutUpdate;
+  exit [label="", pos="172,-1628!", width=0.4861, height=0.4861, fillcolor="#FFFFFF", color="#121110", shape=circle, penwidth=2.2];
+  exit_center [label="", pos="172,-1628!", width=0.2917, height=0.2917, fillcolor="#121110", color="#121110", shape=circle, penwidth=0];
+  moveOutUpdate -> exit;
+  footnote [label="跨前、後台的方框表示共用作業。社福、所得與財產查調並行，財產分為不動產與動產。", pos="473,-1711!", width=13.0556, height=0.5000, fontsize="18", fontcolor="#435E6E", shape=plaintext, style=solid];
+}
+@enddot
