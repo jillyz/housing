@@ -29,6 +29,11 @@
   <link rel="stylesheet" href="assets/css/enquiry-template.css">
   <link rel="stylesheet" href="assets/css/navigation.css">
   <link rel="stylesheet" href="assets/css/enquiry-rules.css">
+  <style>
+    /* 第三層由 menu.js 控制展開與收合；初始僅展開目前頁面的路徑。 */
+    #backendNavigation .sub-menu > li > .sub-menu { display: none; }
+    #backendNavigation .sub-menu > li > .sub-menu:has(> li > a.active) { display: block; }
+  </style>
 </head>
 
 <body class="backend-page enquiry-detail-page enquiry-rules-page">
@@ -37,7 +42,7 @@
     <div class="top">
       <header class="header">
         <!-- logo -->
-        <a class="logo" href="home-admin.html" title="回後臺首頁">
+        <a class="logo" href="index.html" title="回後臺首頁">
         <div class="img-wrap">
           <img src="assets/img/nlma-seal.svg" alt="內政部國土管理署署徽" width="250" height="318">
           <div class="agency-name"><span>內政部</span><strong>國土管理署</strong></div>
@@ -90,67 +95,70 @@
             </div>
             <!-- Menu -->
             <ul id="backendNavigation" class="menu menu-vertical scroll isMenuOpen js-menu-vertical backend-navigation" aria-label="後臺主選單">
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">首頁</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a href="home-admin.html">資訊儀表板</a></li>
-</ul>
-</li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">家戶案件追蹤查詢</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a href="../admin/home-agency.html#case-workbench">家戶案件追蹤查詢</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">結果名冊紀錄</a></li>
-</ul>
-</li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">資料共同查調</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">查調模組 API</a></li>
-<li><a class="active" href="enquiry-hub.html">查調工作臺</a></li>
-</ul>
-</li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">監控中心</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a href="home-admin.html#platform-monitor">介接運作總覽</a></li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">資料交換紀錄</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">案件取號紀錄</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">狀態回傳紀錄</a></li>
-</ul>
-</li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">查調紀錄</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">異常紀錄</a></li>
-</ul>
-</li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">查詢及統計</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a href="home-admin.html#case-overview">案件統計報表</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">問卷統計分析</a></li>
-</ul>
-</li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">系統營運管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">社宅資料管理</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">招租時程（API）</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">招租公告（API）</a></li>
-<li>
-<a class="has-children" role="button" tabindex="0" aria-expanded="false"><span class="icon-text">帳號權限管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
-<ul class="sub-menu">
-<li><a href="account-management.html">帳號管理</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">角色權限管理</a></li>
-</ul>
-</li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">通知紀錄查詢</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">操作紀錄查詢</a></li>
-<li><a class="is-unavailable" role="link" aria-disabled="true" title="功能尚未建置">智能客服管理</a></li>
-</ul>
-</li>
-</ul>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-1"><span class="icon-text">首頁</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-1">
+                  <li><a href="index.html">後臺首頁</a></li>
+                  <li><a href="home-admin.html">資訊儀表板</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-2"><span class="icon-text">家戶案件追蹤查詢</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-2">
+                  <li><a href="../admin/home-agency.html#case-workbench">家戶案件追蹤查詢</a></li>
+                </ul>
+              </li>
+              <li class="show">
+                <a class="has-children" role="button" tabindex="0" aria-expanded="true" aria-controls="menu-3"><span class="icon-text">資料共同查調</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-3">
+                  <li><a href="enquiry-hub.html" class="active" aria-current="page">查調工作台</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-4"><span class="icon-text">監控中心</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-4">
+                  <li><a href="home-admin.html#platform-monitor">介接運作總覽</a></li>
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-4-2"><span class="icon-text">資料交換紀錄</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-4-2">
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">案件取號紀錄</a></li>
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">狀態回傳紀錄</a></li>
+                    </ul>
+                  </li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">查調紀錄</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">異常紀錄</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-5"><span class="icon-text">查詢及統計</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-5">
+                  <li><a href="home-admin.html#case-overview">案件統計報表</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">問卷統計分析</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6"><span class="icon-text">系統營運管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-6">
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6-1"><span class="icon-text">最新消息管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-6-1">
+                      <li><a href="news-management.html#tab-rental">招租公告管理</a></li>
+                      <li><a href="news-management.html#tab-system">系統公告管理</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6-2"><span class="icon-text">帳號權限管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-6-2">
+                      <li><a href="account-management.html">帳號管理</a></li>
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">角色權限管理</a></li>
+                    </ul>
+                  </li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">通知紀錄查詢</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">操作紀錄查詢</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">智能客服管理</a></li>
+                </ul>
+              </li>
+            </ul>
           </div>
         </aside>
       </div>
