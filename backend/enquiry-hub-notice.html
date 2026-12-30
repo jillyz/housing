@@ -1,0 +1,286 @@
+<!doctype html>
+<html class="no-js" lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>查調工作臺｜通知案件</title>
+  <!-- jQuery -->
+  <script src="../後臺模板/assets/vendor/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="../後臺模板/assets/vendor/bootstrap-5.3.3/dist/css/bootstrap.min.css">
+  <script src="../後臺模板/assets/vendor/bootstrap-5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="../後臺模板/assets/vendor/fontawesome-pro-6.5.2-web/css/all.css">
+  <!-- Rubik (數字字型) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+  <!-- Tom Select -->
+  <link rel="stylesheet" href="../後臺模板/assets/vendor/tom-select-2.2.2/tom-select.bootstrap5.min.css">
+  <script src="../後臺模板/assets/vendor/tom-select-2.2.2/tom-select.complete.js"></script>
+  <!-- Menu -->
+  <script src="../後臺模板/assets/vendor/utils/menu/menu.js"></script>
+  <!-- 自訂 -->
+  <link rel="stylesheet" href="../後臺模板/assets/css/main.css">
+  <script src="../後臺模板/assets/vendor/utils/photoLightbox/photoLightbox.js"></script>
+  <script src="../後臺模板/assets/js/customJS.js"></script>
+  <link rel="stylesheet" href="assets/css/enquiry-template.css">
+  <link rel="stylesheet" href="assets/css/navigation.css">
+  <link rel="stylesheet" href="assets/css/enquiry-rules.css">
+  <style>
+    /* 第三層由 menu.js 控制展開與收合；初始僅展開目前頁面的路徑。 */
+    #backendNavigation .sub-menu > li > .sub-menu { display: none; }
+    #backendNavigation .sub-menu > li > .sub-menu:has(> li > a.active) { display: block; }
+  </style>
+<style>
+.notice-page .notice-scope{margin-bottom:1rem;padding:1rem 1.25rem;border:1px solid #b9d7c0;border-left:5px solid #2b8138;border-radius:.35rem;background:#f2f9f1}.notice-page .notice-scope-actions{display:none}.notice-page .notice-scope h2{margin:0;color:#246b2d;font-size:1.35rem}.notice-page .notice-scope p{margin:.25rem 0 0;color:#56705a}.notice-scope-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.notice-scope-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.notice-scope-actions .active{background:#2b8138!important;border-color:#2b8138!important;color:#fff!important}.notice-page .rules-example-views{display:none}.notice-page .rules-status.failed{color:#a32c58;background:#ffe4ea;border:1px solid #e8a2b9}.notice-page .rules-status.pending{color:#80551a;background:#fff0d6;border:1px solid #e6b835}.notice-page .rules-list-table td.rules-result-cell{text-align:left!important}.notice-page .rules-list-table td.rules-result-cell--waiting{background:#fff!important;color:#80551a!important}.notice-page .rules-list-table td.rules-result-cell--waiting:has(+ td){color:#80551a}.notice-page .rules-list-table td.rules-result-cell--waiting:first-of-type{color:#80551a}.notice-page .rules-list-table td.rules-result-cell--waiting{ text-align:left!important}.notice-page .rules-list-table tr:has(.rules-status.failed) td.rules-result-cell--waiting{color:#a32c58!important}.notice-page .notice-date-note{color:#58705d}.notice-page .search .row+.row{margin-top:.25rem}@media(max-width:767.98px){.notice-scope-head>a{width:100%}.notice-scope-actions .btn{flex:1 1 45%}}
+</style></head>
+
+<body class="backend-page enquiry-detail-page enquiry-rules-page notice-page">
+  <div class="wrapper multi-column | column-with-menu">
+    <!-- Top -->
+    <div class="top">
+      <header class="header">
+        <!-- logo -->
+        <a class="logo" href="index.html" title="回後臺首頁">
+        <div class="img-wrap">
+          <img src="assets/img/nlma-seal.svg" alt="內政部國土管理署署徽" width="250" height="318">
+          <div class="agency-name"><span>內政部</span><strong>國土管理署</strong></div>
+        </div>
+        <h2>全國社會住宅資料整合暨共同查調管理平臺</h2>
+      </a>
+        <!-- 手機版漢堡 -->
+        <div class="d-lg-none">
+          <div class="menu-hamburger-toggle">
+            <a class="btn-icon" data-bs-toggle="collapse" href=".js-nav-collapse">
+              <span class="is-close"><i class="fas fa-bars"></i></span>
+              <span class="is-open"><i class="fas fa-times"></i></span>
+            </a>
+          </div>
+        </div>
+      </header>
+    </div>
+    <!-- Center -->
+    <div class="center">
+      <!-- Left -->
+      <div class="left">
+        <aside class="aside">
+          <!-- 桌機版漢堡 -->
+          <div class="d-none d-lg-block">
+              <div class="menu-hamburger | js-menu-hamburger">
+                <a class="btn btn-icon" title="選單收闔"><i class="fas fa-bars"></i></a>
+              </div>
+            </div>
+          <!-- Nav collapse -->
+          <div class="nav-collapse | collapse js-nav-collapse">
+            <!-- 上方輔助功能 -->
+            <div class="top-helper-wrapper">
+              <div class="top-helper">
+                <div class="warning-bell">
+                  <button><i class="fa-solid fa-bell"></i></button>
+                  <span class="badge">8</span>
+                </div>
+                <div class="dropdown">
+                  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    張ＯＯ <small>(國家住宅及都市更新中心)</small>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#">編輯個人資料</a></li>
+                    <li><a class="dropdown-item" href="#">變更密碼</a></li>
+                    <li><a class="dropdown-item" href="#">操作手冊下載</a></li>
+                    <li><a class="dropdown-item" href="#">登出</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <!-- Menu -->
+            <ul id="backendNavigation" class="menu menu-vertical scroll isMenuOpen js-menu-vertical backend-navigation" aria-label="後臺主選單">
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-1"><span class="icon-text">首頁</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-1">
+                  <li><a href="index.html">後臺首頁</a></li>
+                  <li><a href="home-admin.html">資訊儀表板</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-2"><span class="icon-text">家戶案件追蹤查詢</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-2">
+                  <li><a href="../admin/home-agency.html#case-workbench">家戶案件追蹤查詢</a></li>
+                </ul>
+              </li>
+              <li class="show">
+                <a class="has-children" role="button" tabindex="0" aria-expanded="true" aria-controls="menu-3"><span class="icon-text">資料共同查調</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-3">
+                  <li><a href="enquiry-hub.html" class="active" aria-current="page">查調工作台</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-4"><span class="icon-text">監控中心</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-4">
+                  <li><a href="home-admin.html#platform-monitor">介接運作總覽</a></li>
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-4-2"><span class="icon-text">資料交換紀錄</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-4-2">
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">案件取號紀錄</a></li>
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">狀態回傳紀錄</a></li>
+                    </ul>
+                  </li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">查調紀錄</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">異常紀錄</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-5"><span class="icon-text">查詢及統計</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-5">
+                  <li><a href="home-admin.html#case-overview">案件統計報表</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">問卷統計分析</a></li>
+                </ul>
+              </li>
+              <li>
+                <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6"><span class="icon-text">系統營運管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                <ul class="sub-menu" id="menu-6">
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6-1"><span class="icon-text">最新消息管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-6-1">
+                      <li><a href="news-management.html#tab-rental">招租公告管理</a></li>
+                      <li><a href="news-management.html#tab-system">系統公告管理</a></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <a class="has-children" role="button" tabindex="0" aria-expanded="false" aria-controls="menu-6-2"><span class="icon-text">帳號權限管理</span><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <ul class="sub-menu" id="menu-6-2">
+                      <li><a href="account-management.html">帳號管理</a></li>
+                      <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">角色權限管理</a></li>
+                    </ul>
+                  </li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">通知紀錄查詢</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">操作紀錄查詢</a></li>
+                  <li><a class="is-unavailable" role="link" aria-disabled="true" title="尚未開放">智能客服管理</a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+      <!-- Right -->
+      <div class="right">
+        <!-- 麵包屑 -->
+        <div class="breadcrumb-wrapper">
+            <div class="breadcrumb-inner">
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb">
+                  <li class="breadcrumb-item">資料共同查調</li>
+                  <li class="breadcrumb-item active" aria-current="page">查調工作臺</li>
+                </ol>
+              </nav>
+            </div>
+        </div>
+<div class="content">
+<div class="rules-heading"><h1>查調工作臺</h1></div>
+<div class="collapse-wrap position-relative"><h2 class="collapse-title"><span class="text">查詢條件</span></h2><a href="#searchCollapse" class="collapse-btn stretched-link" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="searchCollapse" aria-label="展開或收合查詢條件"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a></div>
+<div id="searchCollapse" class="collapse show"><form class="search" id="enquiryFilter"><div class="search-top-form"><div class="row g-3">
+<div class="col-lg-6"><label class="form-label" for="enquiryKeyword">關鍵字</label><input type="search" class="form-control bg-body" id="enquiryKeyword" placeholder="案件編號、申請人姓名或情境" name="q"></div>
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquiryAgency">權責機關</label><select class="form-select" id="enquiryAgency" name="agency"><option value="">全部權責機關</option><option>國家住都中心</option><option>臺北市政府</option><option>新北市政府</option><option>桃園市政府</option><option>臺中市政府</option><option>高雄市政府</option></select></div>
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquiryStage">查調狀態</label><select class="form-select" id="enquiryStage" name="stage"><option value="">全部狀態</option><option value="querying">查調中</option><option value="members">成員未完備</option><option value="auth">授權未完備</option><option value="failed">查調失敗</option><option value="complete">查調完成</option></select></div>
+</div><div class="row g-3 mt-1">
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquirySubmittedFrom">受理查調日期（起）</label><input type="date" class="form-control bg-body" id="enquirySubmittedFrom" name="submittedFrom"></div>
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquirySubmittedTo">受理查調日期（迄）</label><input type="date" class="form-control bg-body" id="enquirySubmittedTo" name="submittedTo"></div>
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquiryCompletedFrom">完成／結果日期（起）</label><input type="date" class="form-control bg-body" id="enquiryCompletedFrom" name="completedFrom"></div>
+<div class="col-md-6 col-lg-3"><label class="form-label" for="enquiryCompletedTo">完成／結果日期（迄）</label><input type="date" class="form-control bg-body" id="enquiryCompletedTo" name="completedTo"></div>
+</div></div><div class="search-bottom-buttons"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>查詢</button><button type="reset" class="btn btn-outline-secondary">重設</button></div></form></div>
+<div class="rules-example-views mb-3" role="group" aria-label="案例顯示範圍"><button type="button" id="enquiryRepresentativeCases" class="btn btn-primary" aria-pressed="true">代表案例</button><button type="button" id="enquiryAllCases" class="btn btn-outline-primary" aria-pressed="false">全部案例</button></div>
+<div class="rules-toolbar mb-3"><div id="enquirySummary" role="status" aria-live="polite" tabindex="-1"></div><div class="rules-legend" aria-label="資格初判圖示說明"><span><i class="fa-solid fa-circle-check rules-verdict--pass" aria-hidden="true"></i>未超標/符合</span><span><i class="fa-solid fa-circle-exclamation rules-verdict--fail" aria-hidden="true"></i>超標/不符合</span><span><span class="rules-waiting-swatch" aria-hidden="true"></span>等待確認</span><span><span class="rules-loading-swatch" aria-hidden="true"></span>查調中</span></div></div>
+<div class="rules-toolbar mb-3"><button type="button" class="btn btn-outline-primary" id="enquiryExport"><i class="fa-solid fa-file-excel me-2" aria-hidden="true"></i>匯出 Excel</button><span id="enquiryExportStatus" class="rules-muted" role="status" aria-live="polite"></span></div>
+<div id="enquiryCaseList" class="rules-list-scroll"></div>
+<nav id="enquiryPager" class="rules-pager" aria-label="查調案件列表分頁">
+  <label class="rules-page-size">每頁
+    <select id="enquiryPageSize" class="form-select" aria-label="每頁顯示筆數">
+      <option value="10">10 筆</option><option value="20" selected>20 筆</option>
+      <option value="50">50 筆</option><option value="100">100 筆</option>
+    </select>
+  </label>
+  <ul id="enquiryPagination" class="pagination flex-wrap mb-0"></ul>
+  <form id="enquiryPageJump" class="rules-page-jump">
+    <label for="enquiryPageNumber">跳至第</label>
+    <input id="enquiryPageNumber" class="form-control" type="number" min="1" step="1" required inputmode="numeric" aria-label="跳至頁碼">
+    <span>頁</span><button id="enquiryPageGo" type="submit" class="btn btn-outline-primary">前往</button>
+  </form>
+</nav>
+<noscript><p>請啟用 JavaScript 使用情境列表與查詢功能。</p></noscript>
+</div>
+      </div>
+    </div>
+    <!-- Bottom -->
+    <div class="bottom">
+      <footer class="footer">
+          <div class="img-wrap"><img src="assets/img/nlma-seal.svg" alt="內政部國土管理署署徽"></div>
+          <div class="text">
+            <div>內政部國土管理署</div>
+            <div>全國社會住宅資料整合暨共同查調管理平臺</div>
+          </div>
+      </footer>
+    </div>
+  </div> 
+  <!-- /.wrapper  -->
+
+  <!-- 回到最上面 -->
+  <div class="go-top | js-go-top">
+      <a href="#" class="" title="回到最上面">TOP</a>
+  </div>
+
+  <script src="assets/js/enquiry-rules-data.js"></script>
+  <script src="assets/vendor/exceljs/exceljs.min.js"></script>
+  <script src="assets/js/enquiry-rules-export.js"></script>
+<script>
+(() => {
+  const model = window.EnquiryRuleDemo;
+  const originalStatus = model.status;
+  const statusMap = {
+    'LB115B00000005': '查調完成', 'CH115D00000007': '查調完成', 'CH115F00000018': '查調完成', 'LA115A00000006': '查調完成',
+    'CH115F00000012': '成員未完備', 'LF115F00000002': '成員未完備',
+    'CH115F00000013': '授權未完備', 'CH115F00000020': '授權未完備',
+    'CH115F00000014': '查調失敗', 'CH115F00000011': '查調失敗',
+    'LH115H00000010': '查調中'
+  };
+  const noticeSets = {
+    '2026-12-30': {
+      complete: ['LB115B00000005','CH115D00000007','CH115F00000018','LA115A00000006'],
+      members: ['CH115F00000012','LF115F00000002'],
+      auth: ['CH115F00000013','CH115F00000020'],
+      failed: ['CH115F00000014','CH115F00000011'],
+      querying: ['LH115H00000010']
+    }
+  };
+  const noticeMeta = {
+    'LB115B00000005': { submittedAt:'2026-12-27', resultAt:'2026-12-29' },
+    'CH115D00000007': { submittedAt:'2026-12-26', resultAt:'2026-12-29' },
+    'CH115F00000018': { submittedAt:'2026-12-28', resultAt:'2026-12-29' },
+    'LA115A00000006': { submittedAt:'2026-12-25', resultAt:'2026-12-29' },
+    'CH115F00000012': { submittedAt:'2026-12-27', resultAt:'2026-12-29' },
+    'LF115F00000002': { submittedAt:'2026-12-28', resultAt:'2026-12-29' },
+    'CH115F00000013': { submittedAt:'2026-12-28', resultAt:'2026-12-29' },
+    'CH115F00000020': { submittedAt:'2026-12-26', resultAt:'2026-12-29' },
+    'CH115F00000014': { submittedAt:'2026-12-27', resultAt:'2026-12-29' },
+    'CH115F00000011': { submittedAt:'2026-12-24', resultAt:'2026-12-29' },
+    'LH115H00000010': { submittedAt:'2026-12-29', resultAt:'' }
+  };
+  window.EnquiryNoticeMeta = noticeMeta;
+  model.status = (record, declared) => statusMap[record.id] || originalStatus(record, declared);
+  const originalCases = model.exampleCases;
+  const params = new URLSearchParams(location.search);
+  const noticeId = params.get('notice') || '2026-12-30';
+  const selectedResult = params.get('result') || 'all';
+  if (noticeId) {
+    const set = noticeSets[noticeId] || {complete:[],members:[],auth:[],failed:[],querying:[]};
+    const ids = new Set([...set.complete,...set.members,...set.auth,...set.failed,...set.querying]);
+    const selectedIds = selectedResult === 'all' ? ids : new Set(set[selectedResult] || []);
+    model.exampleCases = () => originalCases('all').filter(record => selectedIds.has(record.id));
+  }
+})();
+</script>
+  <script src="assets/js/enquiry-hub-notice.js"></script>
+  <script src="assets/js/navigation.js"></script>
+</body>
+</html>
