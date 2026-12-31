@@ -84,7 +84,7 @@
     familyCase(1, { cityCode: 'A', scenario: '三代同戶・漏列長孫女', description: '配偶已填列且同戶；女兒張曉雯在申請人戶，但案件未填列，標示待確認；補列後才進行完整查調。', declared: [13, 11, 12, 15], agency: '臺北市政府', housing: '明倫社會住宅' }),
     familyCase(2, { cityCode: 'F', scenario: '配偶分戶且未填列・缺少配偶統號', description: '已確認配偶劉欣慧分戶，但未填列且缺統號；配偶戶籍先列姓名與關係，尚未取得全戶。已列兒子張曉晨不在申請人戶，戶籍歸屬無法判定。', separate: true, declared: [23, 21, 24, 25], agency: '新北市政府', housing: '中央新村社會住宅' }),
     familyCase(3, { cityCode: 'F', scenario: '配偶分戶且未填列・子女戶籍歸屬無法判定', description: '已確認配偶劉欣慧分戶；配偶戶籍先列姓名與關係並標未填列，缺統號尚無全戶名單。兒子張曉晨的戶籍歸屬待查得配偶戶後確認。', separate: true, declared: [33, 31, 34, 35], housing: '新店央北社會住宅' }),
-    familyCase(4, { cityCode: 'H', scenario: '漏列長輩及分戶配偶・配偶戶尚無法查詢', description: '同戶長輩張大富未填列；分戶配偶劉欣慧在配偶戶籍先列姓名與關係並標未填列。缺少配偶統號，尚無全戶名單，張曉晨的戶籍歸屬無法判定。', separate: true, declared: [41, 44, 45], agency: '桃園市政府', housing: '中路二號社會住宅' }),
+    familyCase(4, { cityCode: 'H', includeLodgers: false, scenario: '漏列長輩及分戶配偶・配偶戶尚無法查詢', description: '同戶長輩張大富未填列；分戶配偶劉欣慧在配偶戶籍先列姓名與關係並標未填列。缺少配偶統號，尚無全戶名單，張曉晨的戶籍歸屬無法判定。', separate: true, declared: [41, 44, 45], agency: '桃園市政府', housing: '中路二號社會住宅' }),
     familyCase(5, { cityCode: 'B', includeLodgers: false, scenario: '三代同戶・齊全且無財產', description: '本人、配偶、父親及兩名子女均在申請人戶，且全部填列。名單核對通過，完整查調已完成，作為正常同戶的比較基準。', agency: '臺中市政府', housing: '北屯好宅' }),
     familyCase(6, { cityCode: 'A', includeLodgers: false, scenario: '三代同戶・多筆記事及超標', description: '五位家庭成員皆齊全；展示16種登記記事範例及所得、財產超標，租金級距留白。', agency: '臺北市政府', housing: '健康社會住宅' }),
     familyCase(7, { cityCode: 'D', includeLodgers: false, scenario: '範圍外完全持有・範圍內小持分', description: '本人、父親、女兒在申請人戶；配偶與兒子在配偶戶，均已填列，完整查調已完成。五位成員加配偶胎兒1人，總人數為6人。', separate: true, housing: '臺南和順安居' }),

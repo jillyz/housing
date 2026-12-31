@@ -328,7 +328,7 @@
       + table(['姓名', '與申請人關係', '身分證字號', '是否同意授權查調'], orderMembers(record, model.people(record).filter(p => declared.includes(p.key))).map(p => [escape(p.name) + (p.fetus ? `<small class="rules-muted d-block">胎兒 ${p.fetus} 人</small>` : ''), relationCell(model.relationship(record, p.key, declared)), escape(p.idNumber), (record.authorizations.find(a => a.key === p.key)?.consent === true || supplemented && !record.declared.includes(p.key)) ? '<span class="text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>是</span>' : '否']), '案件成員與申請人關係及授權查調狀態');
     const family = `<div class="rules-scope mb-4">申請人婚姻狀況：<strong>${escape(record.marriage)}</strong>${spouse ? `　｜　申請人配偶姓名：<strong>${escape(spouse.name)}</strong>（${spouse.separate === null ? '是否分戶無法判定' : spouse.separate ? '分戶' : '同戶'}）　｜　${spouse.member ? '配偶已填列' : relationCell('未填列')}` : ''}</div>`
       //+ '<p class="rules-muted mb-3">直系親屬初判：依已回傳父母姓名比對，符合申請人或配偶任一方的直系關係即顯示「是」；本人、配偶及無法判定者留白。</p>'
-      + model.householdView(record, declared).map(h => `<div class="rules-household"${h.summaryOnly ? ' data-household-summary="spouse"' : ''}><h3>${escape(h.label)}</h3>${h.summaryOnly ? table(['姓名', '與申請人關係'], h.members.map(p => [p.unlistedSpouse ? `<div class="rules-member-name-stack"><span class="rules-member-name">${escape(p.name)}</span><span class="rules-member-flag rules-member-flag--incomplete">待確認</span></div>` : escape(p.name), '配偶']), '配偶姓名與申請人關係（戶籍名單尚未取得）', 'rules-spouse-summary-table', () => h.members[0].unlistedSpouse ? 'rules-member-row--unlisted' : '') : personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
+      + model.householdView(record, declared).map(h => `<div class="rules-household"${h.summaryOnly ? ' data-household-summary="spouse"' : ''}><h3>${escape(h.label)}</h3>${h.summaryOnly ? table(['姓名', '與申請人關係'], h.members.map(p => [p.unlistedSpouse ? `<div class="rules-member-name-stack"><span class="rules-member-name">${escape(p.name)}</span><span class="rules-member-flag rules-member-flag--incomplete">待確認</span></div>` : escape(p.name), '配偶']), '配偶姓名與申請人關係（戶籍名單尚未取得）', 'rules-spouse-summary-table', () => h.members[0].unlistedSpouse ? 'rules-member-row--unlisted' : '') : personalTable(orderMembers(record, h.members), kinship, { undetermined: new Set(undeterminedMembers.map(person => person.key)) })}</div>`).join('')
       + (householdPendingReason ? `<div class="rules-scope mb-4" role="status">${escape(householdPendingReason)}</div>` : '')
       + (otherMembers.length ? `<div class="rules-household" id="otherCaseMembers"><h3>非申請人戶籍、非配偶戶籍</h3>${table(['姓名', '與申請人關係', '提醒'], otherMembers.map(p => [escape(p.name), relationCell(p.relation), '<span class="rules-unfilled">案件多列成員，須排除</span>']), '非申請人戶籍、非配偶戶籍的案件成員', 'rules-other-members-table', () => 'rules-member-row--declared')}</div>` : '')
       + (undeterminedMembers.length ? `<div class="rules-household" id="undeterminedCaseMembers"><h3>戶籍歸屬無法判定</h3>${table(['姓名', '與申請人關係', '提醒'], undeterminedMembers.map(p => [escape(p.name), relationCell(p.relation), `<span class="rules-unfilled">戶籍歸屬待確認</span> ${spouse?.separate === true && !spouse.householdKnown ? '配偶戶籍尚未查得' : '必要戶籍資料尚未齊備'}`]), '戶籍歸屬無法判定的案件成員', 'rules-other-members-table', () => 'rules-member-row--unlisted')}</div>` : '');
@@ -389,13 +389,14 @@
     const notes = person.notes.length ? `<details class="rules-notes"><summary>查看 ${person.notes.length} 筆個人記事</summary><ol>${person.notes.map(note => `<li><strong>${escape(note.type)}</strong><p>${escape(note.text)}</p></li>`).join('')}</ol></details>` : '';
     return adoption + assistance + notes;
   }
-  function personalTable(members, kinship) {
+  function personalTable(members, kinship, flags = {}) {
     const headerLines = { '與申請人關係': '與申請人<br>關係', '與戶長關係': '與戶長<br>關係', '直系親屬初判': '直系親屬<br>初判' };
     const headers = ['姓名', '與申請人關係', '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'];
     const nameWithFlag = (person, label, className) => `<div class="rules-member-name-stack"><span class="rules-member-name">${escape(person.name)}</span>${label ? `<span class="rules-member-flag ${className}">${label}</span>` : ''}</div>`;
     const rows = members.map(p => {
       const isUnlisted = p.unlistedSpouse || p.relation === '未填列';
       const relation = p.unlistedSpouse ? '配偶' : p.relation === '未填列' ? '' : relationCell(p.relation);
+      if (flags.undetermined?.has(p.key)) return [nameWithFlag(p, '待確認', 'rules-member-flag--incomplete'), relation, '', '', escape(p.title || ''), '', '', ''];
       if (p.authorizationPending) return [nameWithFlag(p, '未授權查調', 'rules-member-flag--authorization'), relation, '', '', '', '', '', ''];
       if (p.excluded) return [nameWithFlag(p, '待排除', 'rules-member-flag--excluded'), relation, '', '', escape(p.title), '', '', ''];
       if (isUnlisted) return [nameWithFlag(p, '未填列', 'rules-member-flag--incomplete'), relation, '', '', escape(p.title || '寄居'), '', '', ''];

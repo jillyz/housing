@@ -72,8 +72,8 @@
 .rules-tip:focus-visible { outline: 3px solid #087f8c; outline-offset: 3px; border-radius: .25rem; }
 .rules-info { color: #49747c; font-size: var(--rule-font-min); }
 .rules-verdict { font-size: 1.35rem; width: 1.8rem; height: 1.8rem; }
-.rules-verdict--pass { color: #19845d; }
-.rules-verdict--fail { color: #bd3542; }
+.rules-verdict--pass, .rules-verdict--pass i { color: #19845d !important; }
+.rules-verdict--fail, .rules-verdict--fail i { color: #bd3542 !important; }
 .rules-verdict--waiting { color: #c3cbcf; font-size: 1rem; }
 .enquiry-rules-page .rules-list-table td.rules-result-cell--loading { --bs-table-bg: #edf0f2; background-color: #edf0f2; }
 .enquiry-rules-page .rules-list-table td.rules-result-cell--waiting { --bs-table-bg: #fff7e6; background-color: #fff7e6; }
