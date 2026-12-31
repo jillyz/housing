@@ -29,6 +29,8 @@
   }
   function resultIcon(check, state, label) {
     if (state === '成員未完備') return hint(`${label}：等待成員確認後查調`, 'fa-hourglass-half', 'rules-verdict rules-verdict--waiting');
+    if (state === '授權未完備') return hint(`${label}：尚未取得必要授權`, 'fa-lock', 'rules-verdict rules-verdict--waiting');
+    if (state === '查調失敗') return hint(`${label}：查調失敗，請查看原因`, 'fa-triangle-exclamation', 'rules-verdict rules-verdict--fail');
     if (state === '查調中') return '';
     const text = `${amount(check.value)} 元，${check.pass ? '未超標' : '超標'}`;
     return hint(`${label}：${text}`, check.pass ? 'fa-circle-check' : 'fa-circle-exclamation', `rules-verdict rules-verdict--${check.pass ? 'pass' : 'fail'}`);
@@ -65,15 +67,38 @@
   }
   function listTable(records) {
     const columns = assessmentColumns();
+    const stateMessage = (record, state) => {
+      if (state === '查調中') return '查調進行中';
+      if (state === '查調失敗') return record.failureSource ? `查調失敗：${record.failureSource}，已達重試上限` : '查調失敗：必要資料來源介接失敗，已達重試上限';
+      if (state === '授權未完備') {
+        const people = model.people(record).filter(person => record.declared.includes(person.key) && person.authorizationPending);
+        return `尚有 ${people.length || 1} 位成員待授權查調`;
+      }
+      if (state === '成員未完備') {
+        const declared = record.declared;
+        const missing = model.missing(record, declared);
+        const excluded = [...model.otherCaseMembers(record, declared), ...model.excludedHouseholdMembers(record, declared)];
+        const undetermined = model.undeterminedCaseMembers(record, declared);
+        return [
+          missing.length ? `尚有 ${missing.length} 位成員待確認` : '',
+          excluded.length ? `尚有 ${excluded.length} 位多列成員待排除` : '',
+          undetermined.length ? `尚有 ${undetermined.length} 位成員戶籍歸屬待確認` : ''
+        ].filter(Boolean).join('、') || '案件成員資料待確認';
+      }
+      return '';
+    };
     const labels = ['統一案件編號', '申請人', '申請社宅', '權責機關', '查調狀態', ...columns.map(c => c.label), '操作'];
     const headings = labels.slice(0, 5).map(label => `<th rowspan="2" scope="col">${label}</th>`).join('') + `<th colspan="${columns.length}" scope="colgroup">資格初判</th><th rowspan="2" scope="col">操作</th>`;
     return `<table class="table table-list table-rwd rules-table rules-list-table"><caption class="visually-hidden">查調案件與六項資格初判</caption><colgroup>${labels.map((_, i) => `<col class="rules-list-col-${i}">`).join('')}</colgroup><thead><tr>${headings}</tr><tr>${columns.map(column => `<th scope="col">${column.label}</th>`).join('')}</tr></thead><tbody>${records.map(record => {
       const state = model.status(record);
       const checks = model.assessment(record);
-      const cellState = state === '查調中' ? 'loading' : state === '成員未完備' ? 'waiting' : '';
-      const action = model.canView(record) ? `<a class="btn btn-sm btn-outline-primary" href="enquiry-detail.html?case=${encodeURIComponent(record.id)}" aria-label="查看案件 ${escape(record.id)} 詳細資料">查看詳細</a>` : '';
-      const cells = [`<span class="rules-case-id">${escape(record.id)}${hint(`${record.exampleLabel ? record.exampleLabel + '｜' : ''}${record.scenario}：${record.description}`, 'fa-circle-question', 'rules-info')}</span>`, escape(model.people(record).find(p => p.key === record.applicant).name), escape(record.housing), escape(record.agency), badge(state, state === '查調中' ? 'loading' : state === '成員未完備' ? 'pending' : ''), ...columns.map(column => cellState ? '' : column.key === 'noOwnedHousing' ? housingIcon(model.selfOwnedHousing(record), column.label) : column.key === 'rentTier' ? rentTier(checks?.find(check => check.key === column.key)) : resultIcon(checks?.find(check => check.key === column.key), state, column.label)), action];
-      return `<tr data-case-id="${escape(record.id)}">${cells.map((cell, i) => `<td data-th="${labels[i]}"${i >= 5 && i < labels.length - 1 ? ` class="rules-result-cell${cellState ? ' rules-result-cell--' + cellState : ''}"${cellState ? ` aria-label="${labels[i]}：${state}"` : ''}` : ''}>${cell}</td>`).join('')}</tr>`;
+      const cellState = ['查調中','成員未完備','授權未完備','查調失敗'].includes(state) ? 'notice' : '';
+      const action = model.canView(record) && state !== '查調失敗' ? `<a class="btn btn-sm btn-outline-primary" href="enquiry-detail.html?case=${encodeURIComponent(record.id)}" aria-label="查看案件 ${escape(record.id)} 詳細資料">查看詳細</a>` : '';
+      const baseCells = [`<span class="rules-case-id">${escape(record.id)}${hint(`${record.exampleLabel ? record.exampleLabel + '｜' : ''}${record.scenario}：${record.description}`, 'fa-circle-question', 'rules-info')}</span>`, escape(model.people(record).find(p => p.key === record.applicant).name), escape(record.housing), escape(record.agency), badge(state, ({'查調中':'loading','成員未完備':'pending','授權未完備':'pending','查調失敗':'failed'})[state] || '')];
+      const resultCells = cellState
+        ? [`<td data-th="資格初判" colspan="${columns.length}" class="rules-result-cell rules-result-cell--notice" aria-label="資格初判：${escape(state)}"><span class="rules-state-message${state === '查調失敗' ? ' rules-state-message--failed' : state === '查調中' ? ' rules-state-message--loading' : ''}">${escape(stateMessage(record, state))}</span></td>`]
+        : columns.map(column => `<td data-th="${column.label}" class="rules-result-cell">${column.key === 'noOwnedHousing' ? housingIcon(model.selfOwnedHousing(record), column.label) : column.key === 'rentTier' ? rentTier(checks?.find(check => check.key === column.key)) : resultIcon(checks?.find(check => check.key === column.key), state, column.label)}</td>`);
+      return `<tr data-case-id="${escape(record.id)}">${baseCells.map((cell, i) => `<td data-th="${labels[i]}">${cell}</td>`).join('')}${resultCells.join('')}<td data-th="操作">${action}</td></tr>`;
     }).join('')}</tbody></table>`;
   }
 
@@ -118,7 +143,7 @@
         const applicant = model.people(record).find(p => p.key === record.applicant);
         return (!query || [record.id, applicant.name, record.scenario, record.description, record.exampleGroup || '', record.exampleRule || ''].some(v => v.toLocaleLowerCase('zh-TW').includes(query)))
           && (!appliedFilters.agency || record.agency === appliedFilters.agency)
-          && (!appliedFilters.stage || ({ '查調完成': 'complete', '成員未完備': 'members', '查調中': 'querying' })[model.status(record)] === appliedFilters.stage);
+          && (!appliedFilters.stage || ({ '查調完成': 'complete', '成員未完備': 'members', '授權未完備': 'auth', '查調失敗': 'failed', '查調中': 'querying' })[model.status(record)] === appliedFilters.stage);
       });
       exportRecords = records;
       page = 1;
@@ -274,19 +299,31 @@
     const otherMembers = orderMembers(record, model.otherCaseMembers(record, declared));
     const excludedMembers = [...otherMembers, ...model.excludedHouseholdMembers(record, declared)];
     const undeterminedMembers = orderMembers(record, model.undeterminedCaseMembers(record, declared));
-    const memberIssues = [missing.length ? `尚有 ${missing.length} 位成員待補齊` : '', undeterminedMembers.length ? `有 ${undeterminedMembers.length} 位成員戶籍歸屬無法判定` : '', excludedMembers.length ? `有 ${excludedMembers.length} 位多列成員待排除` : '', !complete && householdPendingReason ? '必要戶籍資料待確認' : ''].filter(Boolean);
+    const memberIssues = [missing.length ? `尚有 ${missing.length} 位成員待確認` : '', undeterminedMembers.length ? `尚有 ${undeterminedMembers.length} 位成員戶籍歸屬待確認` : '', excludedMembers.length ? `尚有 ${excludedMembers.length} 位多列成員待排除` : '', !complete && householdPendingReason ? '必要戶籍資料待確認' : ''].filter(Boolean);
+    const missingNames = missing.map(p => p.name).join('、');
+    const excludedNames = excludedMembers.map(p => p.name).join('、');
+    const undeterminedNames = undeterminedMembers.map(p => p.name).join('、');
+    const authorizationPendingMembers = model.people(record).filter(p => declared.includes(p.key) && p.authorizationPending);
+    const authorizationNames = authorizationPendingMembers.map(p => p.name).join('、');
     const status = document.getElementById('detailStatus');
-    status.innerHTML = complete ? badge('查調完成') : badge('成員未完備', 'pending');
+    const detailState = record.authorizationPending ? '授權未完備' : record.inquiryFailed ? '查調失敗' : complete ? '查調完成' : '成員未完備';
+    status.innerHTML = badge(detailState, detailState === '查調失敗' ? 'failed' : detailState === '查調完成' ? '' : 'pending');
     document.title = `${record.id}｜${record.scenario}｜查調案件詳細資料`;
-    const notices = complete
+    const notices = detailState === '查調失敗'
+      ? `<div class="rules-warning rules-warning--failed" role="status"><h2>查調失敗</h2><ul><li>未取得資料來源：${escape(record.failureSource || '必要資料來源機關')}</li><li>已完成重試，請依介接異常流程處理。</li></ul></div>`
+      : detailState === '授權未完備'
+      ? `<div class="rules-warning rules-warning--authorization" role="status"><h2>授權未完備</h2><ul><li>尚有 ${authorizationPendingMembers.length || 1} 位成員待授權查調：${escape(authorizationNames || '未指定成員')}</li><li>補齊授權後，才執行後續查調。</li></ul></div>`
+      : detailState === '成員未完備'
+      ? `<div class="rules-warning" role="status"><h2>成員未完備</h2><ul>${missing.length ? `<li>尚有 ${missing.length} 位成員待確認：${escape(missingNames)}</li>` : ''}${excludedMembers.length ? `<li>尚有 ${excludedMembers.length} 位多列成員待排除：${escape(excludedNames)}</li>` : ''}${undeterminedMembers.length ? `<li>尚有 ${undeterminedMembers.length} 位成員戶籍歸屬待確認：${escape(undeterminedNames)}</li>` : ''}${!missing.length && !excludedMembers.length && !undeterminedMembers.length ? '<li>案件成員資料待確認。</li>' : ''}</ul></div>`
+      : complete
       ? '<div class="rules-success" role="status"><strong>案件成員齊全，查調完成。</strong></div>'
-      : `<div class="rules-warning" role="status"><h2>${memberIssues.join('；') || '案件成員待確認'}</h2><ul>${missing.map(p => `<li>${escape(p.name)}${p.key === record.spouse ? '（申請人配偶）' : '（家庭成員）'}：待補齊</li>`).join('')}${undeterminedMembers.map(p => `<li>${escape(p.name)}：戶籍歸屬無法判定，待必要戶籍資料齊備後核對</li>`).join('')}${excludedMembers.map(p => `<li>${escape(p.name)}（多列案件成員）：待排除</li>`).join('')}${householdPendingReason ? `<li>${escape(householdPendingReason)}</li>` : ''}</ul></div>`;
+      : `<div class="rules-warning" role="status"><h2>${memberIssues.join('；') || '案件成員待確認'}</h2><ul>${missing.map(p => `<li>${escape(p.name)}${p.key === record.spouse ? '（申請人配偶）' : '（家庭成員）'}：待確認</li>`).join('')}${undeterminedMembers.map(p => `<li>${escape(p.name)}：戶籍歸屬無法判定，待必要戶籍資料齊備後核對</li>`).join('')}${excludedMembers.map(p => `<li>${escape(p.name)}（多列案件成員）：待排除</li>`).join('')}${householdPendingReason ? `<li>${escape(householdPendingReason)}</li>` : ''}</ul></div>`;
     const overview = fields([['統一案件編號', record.id], ['申請人', applicant.name], ['申請時間', '2026/11/18 09:30'], ['查調基準日', '2026/11/18'], ['申請社宅', record.housing], ['申請房型', record.roomType], ['社宅所在縣市行政區', `${model.cityNames[record.cityCode] || record.cityCode}${record.housingDistrict}`], ['權責機關', record.agency]])
       + `<h3 class="rules-members-heading">案件成員</h3><p class="rules-population">總人數：<strong>${population.total} 人</strong>（含胎兒）</p>`
       + table(['姓名', '與申請人關係', '身分證字號', '是否同意授權查調'], orderMembers(record, model.people(record).filter(p => declared.includes(p.key))).map(p => [escape(p.name) + (p.fetus ? `<small class="rules-muted d-block">胎兒 ${p.fetus} 人</small>` : ''), relationCell(model.relationship(record, p.key, declared)), escape(p.idNumber), (record.authorizations.find(a => a.key === p.key)?.consent === true || supplemented && !record.declared.includes(p.key)) ? '<span class="text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>是</span>' : '否']), '案件成員與申請人關係及授權查調狀態');
     const family = `<div class="rules-scope mb-4">申請人婚姻狀況：<strong>${escape(record.marriage)}</strong>${spouse ? `　｜　申請人配偶姓名：<strong>${escape(spouse.name)}</strong>（${spouse.separate === null ? '是否分戶無法判定' : spouse.separate ? '分戶' : '同戶'}）　｜　${spouse.member ? '配偶已填列' : relationCell('未填列')}` : ''}</div>`
       //+ '<p class="rules-muted mb-3">直系親屬初判：依已回傳父母姓名比對，符合申請人或配偶任一方的直系關係即顯示「是」；本人、配偶及無法判定者留白。</p>'
-      + model.householdView(record, declared).map(h => `<div class="rules-household"${h.summaryOnly ? ' data-household-summary="spouse"' : ''}><h3>${escape(h.label)}</h3>${h.summaryOnly ? table(['姓名', '與申請人關係'], h.members.map(p => [escape(p.name) + (p.unlistedSpouse ? ' <span class="rules-unfilled ms-2">未填列</span>' : ''), '配偶']), '配偶姓名與申請人關係（戶籍名單尚未取得）', 'rules-spouse-summary-table', () => h.members[0].unlistedSpouse ? 'rules-member-row--unlisted' : '') : personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
+      + model.householdView(record, declared).map(h => `<div class="rules-household"${h.summaryOnly ? ' data-household-summary="spouse"' : ''}><h3>${escape(h.label)}</h3>${h.summaryOnly ? table(['姓名', '與申請人關係'], h.members.map(p => [p.unlistedSpouse ? `<div class="rules-member-name-stack"><span class="rules-member-name">${escape(p.name)}</span><span class="rules-member-flag rules-member-flag--incomplete">待確認</span></div>` : escape(p.name), '配偶']), '配偶姓名與申請人關係（戶籍名單尚未取得）', 'rules-spouse-summary-table', () => h.members[0].unlistedSpouse ? 'rules-member-row--unlisted' : '') : personalTable(orderMembers(record, h.members), kinship)}</div>`).join('')
       + (householdPendingReason ? `<div class="rules-scope mb-4" role="status">${escape(householdPendingReason)}</div>` : '')
       + (otherMembers.length ? `<div class="rules-household" id="otherCaseMembers"><h3>非申請人戶籍、非配偶戶籍</h3>${table(['姓名', '與申請人關係', '提醒'], otherMembers.map(p => [escape(p.name), relationCell(p.relation), '<span class="rules-unfilled">案件多列成員，須排除</span>']), '非申請人戶籍、非配偶戶籍的案件成員', 'rules-other-members-table', () => 'rules-member-row--declared')}</div>` : '')
       + (undeterminedMembers.length ? `<div class="rules-household" id="undeterminedCaseMembers"><h3>戶籍歸屬無法判定</h3>${table(['姓名', '與申請人關係', '提醒'], undeterminedMembers.map(p => [escape(p.name), relationCell(p.relation), `<span class="rules-unfilled">戶籍歸屬待確認</span> ${spouse?.separate === true && !spouse.householdKnown ? '配偶戶籍尚未查得' : '必要戶籍資料尚未齊備'}`]), '戶籍歸屬無法判定的案件成員', 'rules-other-members-table', () => 'rules-member-row--unlisted')}</div>` : '');
@@ -349,18 +386,17 @@
   }
   function personalTable(members, kinship) {
     const headerLines = { '與申請人關係': '與申請人<br>關係', '與戶長關係': '與戶長<br>關係', '直系親屬初判': '直系親屬<br>初判' };
-    const review = members.some(p => p.excluded);
-    const headers = ['姓名', '與申請人關係', ...(review ? ['提醒'] : []), '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'];
+    const headers = ['姓名', '與申請人關係', '身分證字號', '生日', '與戶長關係', '父母', '直系親屬初判', '註記'];
+    const nameWithFlag = (person, label, className) => `<div class="rules-member-name-stack"><span class="rules-member-name">${escape(person.name)}${label ? ` <span class="rules-member-flag ${className}">${label}</span>` : ''}</span></div>`;
     const rows = members.map(p => {
-      const cells = p.unlistedSpouse
-        ? [escape(p.name) + ' <span class="rules-unfilled ms-2">未填列</span>', '配偶', '', '', '', '', '', '']
-        : p.relation === '未填列' || p.excluded
-        ? [escape(p.name), relationCell(p.relation), '', '', escape(p.title), '', '', '']
-        : [escape(p.name), relationCell(p.relation), escape(p.idNumber), escape(p.birth), escape(p.title), parentCell(p), kinshipCell(kinship.get(p.key)), notesCell(p)];
-      if (review) cells.splice(2, 0, p.excluded ? '<span class="rules-unfilled">案件多列成員，須排除</span>' : '');
-      return cells;
+      const isUnlisted = p.unlistedSpouse || p.relation === '未填列';
+      const relation = p.unlistedSpouse ? '配偶' : p.relation === '未填列' ? '' : relationCell(p.relation);
+      if (p.authorizationPending) return [nameWithFlag(p, '未授權查調', 'rules-member-flag--authorization'), relation, '', '', '', '', '', ''];
+      if (p.excluded) return [nameWithFlag(p, '待排除', 'rules-member-flag--excluded'), relation, '', '', escape(p.title), '', '', ''];
+      if (isUnlisted) return [nameWithFlag(p, '未填列', 'rules-member-flag--incomplete'), relation, '', '', escape(p.title || '寄居'), '', '', ''];
+      return [escape(p.name), relation, escape(p.idNumber), escape(p.birth), escape(p.title), parentCell(p), kinshipCell(kinship.get(p.key)), notesCell(p)];
     });
-    return `<div class="rules-personal-scroll">${table(headers, rows, '戶政個人資料與個人記事', `rules-personal-table${review ? ' rules-personal-table--review' : ''}`, index => members[index].excluded ? 'rules-member-row--excluded' : members[index].unlistedSpouse || members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared', label => headerLines[label] || escape(label))}</div>`;
+    return `<div class="rules-personal-scroll">${table(headers, rows, '戶政個人資料與個人記事', 'rules-personal-table', index => members[index].excluded ? 'rules-member-row--excluded' : members[index].authorizationPending || members[index].unlistedSpouse || members[index].relation === '未填列' ? 'rules-member-row--unlisted' : 'rules-member-row--declared', label => headerLines[label] || escape(label))}</div>`;
   }
   function parentCell(person) {
     const parents = [['父', person.father], ['母', person.mother], ['養父', person.adoptiveFather], ['養母', person.adoptiveMother], ['雙親一', person.dualParent1], ['雙親二', person.dualParent2]]

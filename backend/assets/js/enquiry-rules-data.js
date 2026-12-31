@@ -81,7 +81,7 @@
     };
   }
   const cases = [
-    familyCase(1, { cityCode: 'A', scenario: '三代同戶・漏列長孫女', description: '配偶已填列且同戶；女兒張曉雯在申請人戶，但案件未填列，標示待補齊；補列後才進行完整查調。', declared: [13, 11, 12, 15], agency: '臺北市政府', housing: '明倫社會住宅' }),
+    familyCase(1, { cityCode: 'A', scenario: '三代同戶・漏列長孫女', description: '配偶已填列且同戶；女兒張曉雯在申請人戶，但案件未填列，標示待確認；補列後才進行完整查調。', declared: [13, 11, 12, 15], agency: '臺北市政府', housing: '明倫社會住宅' }),
     familyCase(2, { cityCode: 'F', scenario: '配偶分戶且未填列・缺少配偶統號', description: '已確認配偶劉欣慧分戶，但未填列且缺統號；配偶戶籍先列姓名與關係，尚未取得全戶。已列兒子張曉晨不在申請人戶，戶籍歸屬無法判定。', separate: true, declared: [23, 21, 24, 25], agency: '新北市政府', housing: '中央新村社會住宅' }),
     familyCase(3, { cityCode: 'F', scenario: '配偶分戶且未填列・子女戶籍歸屬無法判定', description: '已確認配偶劉欣慧分戶；配偶戶籍先列姓名與關係並標未填列，缺統號尚無全戶名單。兒子張曉晨的戶籍歸屬待查得配偶戶後確認。', separate: true, declared: [33, 31, 34, 35], housing: '新店央北社會住宅' }),
     familyCase(4, { cityCode: 'H', scenario: '漏列長輩及分戶配偶・配偶戶尚無法查詢', description: '同戶長輩張大富未填列；分戶配偶劉欣慧在配偶戶籍先列姓名與關係並標未填列。缺少配偶統號，尚無全戶名單，張曉晨的戶籍歸屬無法判定。', separate: true, declared: [41, 44, 45], agency: '桃園市政府', housing: '中路二號社會住宅' }),
@@ -102,7 +102,9 @@
     familyCase(19, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', housing: '新店央北社會住宅', marriage: '未取得', scenario: '婚姻狀況未取得', description: '戶籍名單已回傳，但申請人婚姻狀況未取得，尚不能確認應否延伸配偶戶；先保留戶政結果並待補正。', resolution: { marriage: '有偶', spouseName: '劉欣慧' } }),
     familyCase(20, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', housing: '新店央北社會住宅', scenario: '配偶未列・戶內姓名重複', description: '申請人戶有兩位劉欣慧，配偶未填列，不能只以姓名指定配偶；補列正確配偶統號後再核對。', declared: [203, 201, 204, 205] }),
     familyCase(21, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', housing: '新店央北社會住宅', separate: true, scenario: '申請人戶籍名單不完整', description: '申請人戶籍名單尚未完整，不能以配偶姓名未出現就認定分戶，也不能將其他未定位成員判為多列。', resolution: { applicantHouseholdComplete: true } }),
-    familyCase(22, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', housing: '新店央北社會住宅', separate: true, scenario: '配偶已列・漏列配偶戶子女', description: '申請人及配偶兩戶均已查得，配偶戶兒子張曉晨未填列；在配偶戶籍標示未填列，待補齊後完整查調。', declared: [223, 221, 222, 224] })
+    familyCase(22, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', housing: '新店央北社會住宅', separate: true, scenario: '配偶已列・漏列配偶戶子女', description: '申請人及配偶兩戶均已查得，配偶戶兒子張曉晨未填列；在配偶戶籍標示未填列，待確認後完整查調。', declared: [223, 221, 222, 224] }),
+    familyCase(23, { cityCode: 'F', includeLodgers: false, housingDistrict: '新店區', scenario: '必要授權尚未完備', description: '案件成員已核對，但劉欣慧尚未同意授權查調；補齊授權後才執行後續查調。', authorizationPending: true, authorizationPendingMember: '劉欣慧', agency: '國家住都中心', housing: '新店央北社會住宅' }),
+    familyCase(24, { cityCode: 'F', scenario: '查調來源失敗', description: '必要來源機關介接失敗，已完成重試仍未取得資料；工作臺顯示失敗來源及未取得項目。', inquiryFailed: true, failureSource: '財稅資料來源機關', agency: '國家住都中心', housing: '新店央北社會住宅' })
   ];
   // 展示順序與原始案件資料分開，避免調整導覽時改動案件編號及歷史版本。
   const exampleCatalog = [
@@ -113,6 +115,8 @@
     [1, '代表案例', '少列其他家庭成員', 'S06'],
     [11, '代表案例', '確認多列：不在兩戶內', 'S07'],
     [10, '代表案例', '名單齊全，查調中', ''],
+    [23, '代表案例', '必要授權尚未完備', 'S13'],
+    [24, '代表案例', '查調來源失敗', 'S14'],
     [22, '少列延伸', '少列子女：在配偶戶', 'S06'],
     [4, '少列延伸', '同時少列長輩及分戶配偶', 'S10'],
     [3, '少列延伸', '分戶配偶少列（同規則補充）', 'S04'],
@@ -130,8 +134,8 @@
     [9, '其他適用情況及初判', '長輩有偶與個人持分面積邊界', 'S01']
   ].map(([number, group, title, rule], index) => {
     const record = cases[number - 1];
-    Object.assign(record, { scenario: title, exampleGroup: group, exampleLabel: index < 7 ? `代表案例 ${index + 1}` : `補充案例 ${index - 6}`, exampleRule: rule });
-    return { caseId: record.id, group, title, rule, representative: index < 7 };
+    Object.assign(record, { scenario: title, exampleGroup: group, exampleLabel: index < 9 ? `代表案例 ${index + 1}` : `補充案例 ${index - 8}`, exampleRule: rule });
+    return { caseId: record.id, group, title, rule, representative: index < 9 };
   });
   const exampleRanks = new Map(exampleCatalog.map((entry, index) => [entry.caseId, index]));
   const representativeIds = new Set(exampleCatalog.filter(entry => entry.representative).map(entry => entry.caseId));
@@ -195,7 +199,33 @@
     if (index === 6) applicant.registration.movedInDate = '2026-05-01';
     if (index === 7) applicant.registration.movedInDate = '2025-11-18';
   });
-  cases.forEach(record => { record.authorizations = record.declared.map(key => ({ key, consent: true })); });
+  cases.forEach(record => {
+    record.authorizations = record.declared.map(key => ({ key, consent: true }));
+    if (record.authorizationPendingMember) {
+      const pendingPerson = people(record).find(person => person.name === record.authorizationPendingMember);
+      if (pendingPerson) {
+        const authorization = record.authorizations.find(item => item.key === pendingPerson.key);
+        if (authorization) authorization.consent = false;
+        pendingPerson.authorizationPending = true;
+        pendingPerson.idNumber = '';
+        pendingPerson.birth = '';
+        pendingPerson.father = '';
+        pendingPerson.mother = '';
+        pendingPerson.adoptiveFather = '';
+        pendingPerson.adoptiveMother = '';
+        pendingPerson.dualParent1 = '';
+        pendingPerson.dualParent2 = '';
+        pendingPerson.notes = [];
+        pendingPerson.welfare = [];
+        pendingPerson.income = 0;
+        pendingPerson.interest = 0;
+        pendingPerson.securities = 0;
+        pendingPerson.prizeIncome = 0;
+        pendingPerson.oneTimeIncome = 0;
+        pendingPerson.properties = [];
+      }
+    }
+  });
   function spouseCheck(record, declared = record.declared) {
     if (record.marriage !== '有偶') return null;
     const persons = people(record);
@@ -239,7 +269,7 @@
   };
   const ready = (record, declared = record.declared) => householdScopeKnown(record, declared) && missing(record, declared).length === 0 && otherCaseMembers(record, declared).length === 0 && excludedHouseholdMembers(record, declared).length === 0 && undeterminedCaseMembers(record, declared).length === 0 && (record.marriage !== '有偶' || Boolean(spouseCheck(record, declared)?.member));
   const canView = record => !record.querying;
-  const status = (record, declared = record.declared) => record.querying ? '查調中' : ready(record, declared) ? '查調完成' : '成員未完備';
+  const status = (record, declared = record.declared) => record.querying ? '查調中' : record.authorizationPending ? '授權未完備' : record.inquiryFailed ? '查調失敗' : ready(record, declared) ? '查調完成' : '成員未完備';
   // 與申請人關係取自案件填列資料；未列入案件時不以戶籍稱謂推定。
   const relationship = (record, key, declared = record.declared) => declared.includes(key) ? record.relationships?.[key] || '未填列' : '未填列';
   const population = (record, declared = record.declared) => {

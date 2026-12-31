@@ -24,8 +24,11 @@
 .rules-step small { font-size: var(--rule-font-min); margin-top: .2rem; }
 .rules-status { display: inline-block; padding: .3rem .65rem; border-radius: 1rem; font-size: var(--rule-font-min); white-space: nowrap; background: #e4f3ee; color: #086249; }
 .rules-status.pending { color: #80551a; background: #fff0d6; }
+.rules-status.failed { color: #a32c58; background: #ffe4ea; border: 1px solid #e8a2b9; }
 .rules-status.loading { color: #66717a; background: #edf0f2; }
 .rules-status.neutral { background: #edf0f2; color: #53616b; }
+.rules-warning--failed { color: #a32c58; border-left-color: #a32c58; }
+.rules-warning--authorization { color: #80551a; border-left-color: #80551a; }
 .rules-warning { border: 1px solid #e4c892; border-left: 4px solid #ad741e; background: #fffaf0; padding: 1rem 1.25rem; border-radius: .25rem; }
 .rules-warning h2 { font-size: 1.125rem; margin: 0 0 .5rem; }
 .rules-warning ul { margin: .75rem 0 0; }
@@ -43,6 +46,11 @@
 .rules-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
 .rules-chip { background: #f0f4f5; border: 1px solid #dbe3e5; padding: .25rem .65rem; border-radius: .25rem; }
 .rules-unfilled { display: inline-block; color: #925516; background: #fff0d6; padding: .15rem .5rem; border-radius: .25rem; font-weight: 600; }
+.rules-member-name-stack { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; min-height: 2.15rem; }
+.rules-member-name { line-height: 1.45; }
+.rules-member-flag { display: inline-flex; align-items: center; min-height: 1.55rem; width: fit-content; margin: 0 0 0 .35rem; padding: .12rem .5rem; border-radius: .25rem; font-weight: 600; white-space: nowrap; font-size: .9em; line-height: 1.35; vertical-align: middle; }
+.rules-member-flag--incomplete, .rules-member-flag--authorization { color: #80551a; background: #fff0d6; }
+.rules-member-flag--excluded { color: #9a4f1e; background: #fff0e3; }
 .rules-toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
 .rules-household + .rules-household { margin-top: 1.75rem; }
 .rules-household h3 { font-size: 1.125rem; margin: 0 0 1rem; }
@@ -69,6 +77,10 @@
 .rules-verdict--waiting { color: #c3cbcf; font-size: 1rem; }
 .enquiry-rules-page .rules-list-table td.rules-result-cell--loading { --bs-table-bg: #edf0f2; background-color: #edf0f2; }
 .enquiry-rules-page .rules-list-table td.rules-result-cell--waiting { --bs-table-bg: #fff7e6; background-color: #fff7e6; }
+.enquiry-rules-page .rules-list-table td.rules-result-cell--notice { --bs-table-bg: #fff; background-color: #fff; text-align: left; }
+.rules-state-message { color: #80551a; }
+.rules-state-message--loading { color: #66717a; }
+.rules-state-message--failed { color: #a32c58; }
 .rules-loading-swatch { display: inline-block; width: 1rem; height: 1rem; margin-right: .3rem; vertical-align: middle; background: #edf0f2; border: 1px solid #cbd1d5; }
 .rules-waiting-swatch { display: inline-block; width: 1rem; height: 1rem; margin-right: .3rem; vertical-align: middle; background: #fff7e6; border: 1px solid #e4d3ab; }
 .rules-tier { display: block; margin-top: .25rem; font-size: var(--rule-font-min); white-space: nowrap; }
@@ -121,16 +133,21 @@ body.enquiry-rules-page.scrollDown .sticky-top-scroll { top: 85px; }
   .rules-table { table-layout: fixed; }
   .rules-personal-scroll { max-width: 100%; overflow-x: auto; }
   .rules-personal-table { min-width: 920px; }
-  .enquiry-rules-page .rules-personal-table th { font-size: var(--rule-font-min); }
+  .enquiry-rules-page .rules-personal-table th { word-break: keep-all; overflow-wrap: normal; white-space: normal; }
+.rules-personal-table th { font-size: var(--rule-font-min); }
   .rules-personal-table th, .rules-personal-table td, .rules-other-members-table th, .rules-other-members-table td, .rules-welfare-table th, .rules-welfare-table td { padding-inline: .6rem; }
-  .rules-personal-table th:first-child, .rules-other-members-table th:first-child, .rules-welfare-table th:first-child { width: 8%; }
+  .rules-personal-table th:first-child, .rules-other-members-table th:first-child, .rules-welfare-table th:first-child { width: 13%; min-width: 10rem; }
+  .rules-personal-table td:first-child { vertical-align: top; }
   .rules-spouse-summary-table th:first-child { width: 12rem; }
   .rules-personal-table th:last-child { width: 27%; }
   .rules-personal-table th:nth-child(2), .rules-other-members-table th:nth-child(2) { width: 10%; }
-  .rules-personal-table th:nth-child(3) { width: 12%; }
-  .rules-personal-table th:nth-child(4) { width: 10%; }
-  .rules-personal-table th:nth-child(5), .rules-personal-table th:nth-child(7) { width: 9%; }
-  .rules-personal-table th:nth-child(6) { width: 15%; }
+  .rules-personal-table th:nth-child(3) { width: 15%; min-width: 9rem; }
+  .rules-personal-table th:nth-child(4) { width: 10%; min-width: 8rem; }
+  .rules-personal-table th:nth-child(5) { width: 9%; min-width: 7rem; }
+  .rules-personal-table th:nth-child(6) { width: 15%; min-width: 9rem; }
+  .rules-personal-table th:nth-child(7) { width: 14%; min-width: 9rem; }
+  .rules-personal-table th:nth-child(8) { width: 13%; min-width: 9rem; }
+  .rules-personal-table th:nth-child(9) { width: 27%; min-width: 15rem; }
   .rules-personal-table--review { min-width: 1200px; }
   .rules-personal-table--review th:first-child { width: 7%; }
   .rules-personal-table--review th:nth-child(2) { width: 8%; }
@@ -157,7 +174,7 @@ body.enquiry-rules-page.scrollDown .sticky-top-scroll { top: 85px; }
   .enquiry-rules-page .rules-list-table th { font-size: var(--rule-font-min); white-space: nowrap; overflow-wrap: normal; }
   .rules-list-table .rules-status { white-space: nowrap; padding-inline: .45rem; }
   .rules-list-table td[data-th="申請人"] { white-space: nowrap; }
-  .rules-list-table td.rules-result-cell { text-align: center; }
+  .rules-list-table td.rules-result-cell { text-align: left; }
   .rules-list-table .btn { font-size: var(--rule-font-min); padding-inline: .35rem; }
   .rules-comparison th:first-child { width: 10%; }
 }

@@ -11,7 +11,7 @@ header{display:flex;align-items:center;gap:18px;min-height:68px;padding:12px 26p
 .shell{display:flex;min-height:calc(100vh - 68px)}nav{width:222px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 0;font-size:15px}nav a,nav summary{display:flex;align-items:center;gap:13px;color:var(--ink);text-decoration:none;padding:14px 20px;cursor:pointer}nav a:hover,nav summary:hover{background:var(--wash)}nav summary::-webkit-details-marker{display:none}summary::after{content:'›';margin-left:auto;font-size:20px;line-height:1}details[open] summary::after{transform:rotate(90deg)}details[open] summary{background:var(--teal);color:white}nav details a{padding:12px 12px 12px 52px}nav [aria-current]{color:var(--deep);background:#dbf0f1;font-weight:bold;box-shadow:inset 4px 0 var(--teal)}.closed nav{display:none}
 main{flex:1;min-width:0;padding:22px clamp(20px,3vw,54px) 40px;max-width:1580px;margin:0 auto}.crumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin-bottom:18px}.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}.crumb span{color:#78949d}.pageTitle,.bar,.actions,.file,.dialogTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:28px;letter-spacing:.04em}h2{font-size:21px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:white;border:1px solid #afc8cd;color:#245663;border-radius:6px;font-weight:500;padding:8px 16px;min-height:42px;white-space:nowrap}.btn:hover{background:#e6f4f5}.primary{color:white;background:var(--action);border-color:var(--action)}.primary:hover{color:white;background:var(--deep)}.panel{margin-top:22px;background:white;border:1px solid var(--line);border-radius:9px;overflow:hidden}.tabs{display:flex;gap:28px;padding:0 24px;border-bottom:1px solid var(--line)}.tabs button{display:flex;align-items:center;gap:9px;min-height:62px;font-size:17px;color:var(--muted);border-bottom:3px solid transparent;padding:3px 2px 0}.tabs [aria-pressed=true]{color:var(--deep);font-weight:700;border-bottom-color:var(--action)}
 .field,.filters label,legend{display:block;font-size:14px;font-weight:600}input:not([type=radio]),select,textarea{display:block;width:100%;min-width:0;padding:8px 12px;min-height:42px;border-radius:5px;border:1px solid #b4cbd0;background:#fff;font-size:15px;font-weight:400;margin-top:6px}input[readonly]{background:#edf3f4;color:var(--muted)}input::placeholder,textarea::placeholder{color:#6a7e86}textarea{resize:vertical;line-height:1.7}.text:hover{text-decoration:underline;text-underline-offset:4px}.bar{padding:18px 24px 12px;font-size:14px;color:var(--muted);flex-wrap:wrap}.bar b{color:var(--ink);font-size:16px}.bar svg{width:16px;height:16px;margin-right:5px}.tableWrap{padding:0 24px 14px}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th{white-space:nowrap;background:#eaf2f4;font-size:14px;color:#385761}td,th{padding:14px 10px;border-bottom:1px solid #dfe9ec}td{height:76px}tr:last-child td{border:none}tbody tr:hover{background:#f7fbfc}.date{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;color:var(--muted)}.titleCell{width:32%;overflow-wrap:anywhere}.titleCell button{text-align:left;font-weight:600;line-height:1.65}.titleCell button:hover{text-decoration:underline;text-underline-offset:4px}.agency{width:19%;font-size:14px}.source,.mode,.state,.op{white-space:nowrap;font-size:14px}.source span{display:inline-block;color:#465d69;background:#eff3f5;border-radius:4px;padding:2px 8px;font-size:13px}.source .api{color:#305e93;background:#e8f1fc}.mode svg{width:16px;height:16px;margin-right:5px;color:var(--muted)}.op,th:last-child{text-align:center}.text{font-weight:600;color:var(--deep);min-height:36px;padding:0 5px}.empty{text-align:center;padding:46px 8px;color:var(--muted)}.note{font-size:14px;color:var(--muted);margin:14px 0;display:flex;align-items:flex-start;gap:7px}.note svg{width:17px;height:17px;margin-top:2px}
-body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px));border:0;border-radius:12px;padding:0;color:inherit;box-shadow:0 24px 90px #092b3940;max-height:92dvh}dialog::backdrop{background:#122e3c80}.dialogTitle,.actions{padding:17px 26px;background:white;position:sticky;z-index:1}.dialogTitle{top:0;border-bottom:1px solid var(--line)}.close{display:grid;place-items:center;width:34px;height:34px;border-radius:4px}.close:hover{background:var(--wash)}.actions{bottom:0;justify-content:flex-end;border-top:1px solid var(--line)}.actions .first{margin-right:auto}.body{padding:20px 26px}.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;margin:16px 0}.pair>*{min-width:0}.info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);flex-wrap:wrap}.required,.error{color:var(--danger)}fieldset{min-width:0;border:none;padding:0}legend{padding:0;margin-bottom:6px}.radio{display:inline-flex;align-items:center;margin-right:16px;gap:6px;cursor:pointer;font-size:15px}input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--action)}.choice{margin:18px 0 14px;padding:14px 16px;background:var(--wash);border-radius:6px}.hint{font-size:13px;font-weight:400;color:var(--muted);margin-top:5px}.block{margin-top:16px}.upload{width:100%;font-size:14px;border-style:dashed;padding:12px;justify-content:flex-start;white-space:normal}.upload svg{color:var(--action)}.upload span{color:var(--muted);font-size:13px}.file{margin-top:8px;font-size:14px;overflow-wrap:anywhere}.file button{flex:none}.file img{width:64px;height:48px;object-fit:contain}.file span{flex:1}.error{font-size:14px;margin:8px 0 0;overflow-wrap:anywhere}.error:empty{display:none}.article{padding:24px 28px;overflow-wrap:anywhere}.article h2{font-size:23px;line-height:1.5;margin:12px 0}.article .meta{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px;font-size:14px;color:var(--muted)}.article p{white-space:pre-wrap;line-height:1.9}.article img{max-width:100%;max-height:420px;display:block;margin:16px auto}.article a svg{margin:0 5px}.article .pdf{display:block;margin-top:12px}.article .info{background:var(--wash);padding:10px 14px}.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#174351;color:white;padding:12px 22px;border-radius:8px;max-width:90%}.toast:empty{display:none}
+body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px));border:0;border-radius:12px;padding:0;color:inherit;box-shadow:0 24px 90px #092b3940;max-height:92dvh}dialog::backdrop{background:#122e3c80}.dialogTitle,.actions{padding:17px 26px;background:white;position:sticky;z-index:1}.dialogTitle{top:0;border-bottom:1px solid var(--line)}.close{display:grid;place-items:center;width:34px;height:34px;border-radius:4px}.close:hover{background:var(--wash)}.actions{bottom:0;justify-content:flex-end;border-top:1px solid var(--line)}.actions .first{margin-right:auto}.body{padding:20px 26px}.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;margin:16px 0}.pair>*{min-width:0}.info{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);flex-wrap:wrap}.required,.error{color:var(--danger)}fieldset{min-width:0;border:none;padding:0}legend{padding:0;margin-bottom:6px}.radio{display:inline-flex;align-items:center;margin-right:16px;gap:6px;cursor:pointer;font-size:15px}input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--action)}.choice{margin:18px 0 14px;padding:14px 16px;background:var(--wash);border-radius:6px}.hint{font-size:13px;font-weight:400;color:var(--muted);margin-top:5px}.block{margin-top:16px}.upload{width:100%;font-size:14px;border-style:dashed;padding:12px;justify-content:flex-start;white-space:normal}.upload svg{color:var(--action)}.upload span{color:var(--muted);font-size:13px}.file{margin-top:8px;font-size:14px;overflow-wrap:anywhere}.file button{flex:none}.file img{width:64px;height:48px;object-fit:contain}.file span{flex:1}.error{font-size:14px;margin:8px 0 0;overflow-wrap:anywhere}.error:empty{display:none}.article{padding:24px 28px;overflow-wrap:anywhere}.article h2{font-size:23px;line-height:1.5;margin:12px 0}.article .meta{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px;font-size:14px;color:var(--muted)}.article p{white-space:pre-wrap;line-height:1.9}.article img{max-width:100%;max-height:420px;display:block;margin:16px auto}.article a svg{margin:0 5px}.article .pdf{display:block;margin-top:12px}.article .info{background:var(--wash);padding:10px 14px}.article .content{white-space:pre-wrap}.article .newsLink{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#f3f9fa;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-top:8px;text-decoration:none}.article .newsLink span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.linkEditor{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:7px;background:#f8fcfc}.linkEditorHead{display:flex;justify-content:space-between;align-items:center;gap:10px}.linkRow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.linkRow label{font-size:14px;font-weight:600}.linkRow input{margin-top:5px}.captionInput{grid-column:1/-1;margin-top:4px!important}.linkEditor .text{font-size:14px}.tableWrap th[hidden],.tableWrap td[hidden]{display:none}.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#174351;color:white;padding:12px 22px;border-radius:8px;max-width:90%}.toast:empty{display:none}
 @media(max-width:1250px){nav{width:194px}nav a,nav summary{padding-left:15px;gap:9px}nav details a{padding-left:43px}main{padding-inline:20px}.tableWrap{padding-inline:12px}td,th{padding:12px 7px}.titleCell{width:auto}.agency{width:17%}}
 @media(max-width:1130px){nav{position:absolute;z-index:4;width:238px;box-shadow:6px 8px 20px #173a4826;border-bottom:1px solid var(--line)}header{padding:10px 16px;gap:10px;min-height:60px}header strong{font-size:17px}.filters{gap:12px;padding:16px}.filters label{min-width:110px}.filters .search{min-width:185px}.tabs,.bar{padding-inline:16px}}
 @media(max-width:880px){.full{display:none}.short{display:inline}header strong{font-size:16px}header span{font-size:13px}.tableWrap{padding:0 16px 10px}table,tbody{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}tbody tr{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px 14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}td{height:auto;border:none;padding:0}td.titleCell{grid-area:2/1/3/4;font-size:16px;min-width:0}.titleCell button{max-width:100%;overflow-wrap:anywhere}.date{grid-area:1/1}.source{grid-area:1/2}.state{grid-area:1/3}.agency{grid-area:3/1/4/4;width:auto;color:var(--muted)}.op{grid-area:2/4/4/5;align-self:center}.mode{grid-area:1/4;text-align:right;font-size:13px;color:var(--muted)}.empty{grid-column:1/-1}.bar{font-size:13px;gap:4px}.bar b{font-size:14px}main{padding:16px}.crumb{margin-bottom:14px}h1{font-size:24px}.panel{margin-top:16px}}
@@ -32,7 +32,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px))
 .sortBtn{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--deep);border-radius:4px;min-height:32px}
 .sortBtn:hover{text-decoration:underline;text-underline-offset:4px}.sortBtn svg{width:16px;height:16px;stroke-width:2.2}.sortBtn.asc svg{transform:rotate(180deg)}
 #dateHead{padding-block:8px}#sortCompact{display:none}
-/* 兩種來源都能切換；只有原機關已停用的 API 公告顯示灰色標記。 */
+/* 只有後台建立的站內公告提供手動啟用／停用；API 公告由發布機關透過 API 更新或取消。 */
 /* 狀態顏色、文字與滑鈕位置同時表達現在狀態。 */
 :root{--active-ink:#075b39;--active-track:#087747;--inactive-ink:#98231f;--inactive-track:#bd302b}
 .state{vertical-align:middle}.state,th:nth-child(6){text-align:center}
@@ -97,7 +97,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px))
 .bucketHead .btn{flex-shrink:0}
 .bucket .error{overflow-wrap:anywhere}
 .bucket .file{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;border-top:1px solid #e4edef;margin-top:10px;padding-top:10px}
-.bucket .fileInfo{overflow-wrap:anywhere;line-height:1.5}
+.bucket .fileInfo{overflow-wrap:anywhere;line-height:1.5}.captionInput{display:block;margin-top:6px;width:100%;min-height:36px;padding:6px 9px;font-size:14px}.linkEditor{margin-top:18px;border:1px solid var(--line);padding:12px 14px;border-radius:8px}.linkEditorHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.linkEditorHead .btn{min-height:36px;font-size:14px;padding:6px 12px}.linkRow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;margin-top:10px;padding-top:10px;border-top:1px solid #e4edef}.linkRow label{font-size:14px;font-weight:600}.linkRow input{margin-top:5px}.linkRow button{color:#a12f28;font-size:14px}.article .newsLink{display:grid;gap:3px;margin-top:10px;padding:11px 13px;background:#f3f9fa;border:1px solid var(--line);border-radius:6px;color:var(--deep);text-decoration:none}.article .newsLink:hover{text-decoration:underline}.article .newsLink strong{font-size:15px}.article .newsLink span{font-size:13px;overflow-wrap:anywhere;color:var(--muted)}
 .bucket .file img{background:#eef6f8;border-radius:4px}
 .bucket .file .pdfMark{justify-self:center;font-size:12px;font-weight:700;letter-spacing:.03em;border-radius:4px;background:#aa3e35;color:white;padding:3px 6px}
 .bucket .file button{color:#a12f28;font-size:14px}.file button:hover{background:#fff1ef;border-radius:5px}
@@ -239,7 +239,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px))
 <p class="error" role="alert" id="rangeError"></p>
 </form>
 <div class="bar" id="resultsBar" tabindex="-1"><span id="resultTotal" role="status" aria-atomic="true">查詢結果：共 <b id="count"></b> 筆公告</span><button id="sortCompact" class="sortBtn" type="button"></button><span id="rule"></span></div>
-<div class="tableWrap"><table aria-label="最新消息列表"><thead><tr><th scope="col" id="dateHead" aria-sort="descending"><button type="button" class="sortBtn" id="sortDate">公告日期</button></th><th scope="col">公告標題</th><th scope="col">權責機關</th><th scope="col">資料來源</th><th scope="col">呈現方式</th><th scope="col">狀態</th><th scope="col">操作</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="tableWrap"><table aria-label="最新消息列表"><thead><tr><th scope="col" id="dateHead" aria-sort="descending"><button type="button" class="sortBtn" id="sortDate">公告日期</button></th><th scope="col">公告標題</th><th scope="col">權責機關</th><th scope="col" id="sourceHead">資料來源</th><th scope="col" id="modeHead">呈現方式</th><th scope="col">狀態</th><th scope="col">操作</th></tr></thead><tbody id="list"></tbody></table></div>
 <div class="news-pager" id="newsPager" role="navigation" aria-label="公告列表分頁" hidden>
   <label class="page-size">每頁
     <select id="newsSize" aria-label="每頁顯示筆數">
@@ -268,7 +268,8 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(720px,calc(100% - 28px))
 <label class="field">公告標題 <span class="required">＊</span><input id="title" required maxlength="200" placeholder="請輸入公告標題，最多 200 字"></label>
 <fieldset class="choice" id="modes"><legend style="float:left;width:100%">呈現方式 <span class="required">＊</span></legend><label class="radio"><input type="radio" name="mode" id="externalMode" checked>外連網址</label><label class="radio"><input type="radio" name="mode" id="articleMode">公告內容</label></fieldset>
 <div id="urlBox"><label class="field">公告網址 <span class="required">＊</span><input id="url" type="url" maxlength="2048" placeholder="https://" required></label></div>
-<div id="articleBox" class="block" hidden><label class="field">公告內容 <span class="required">＊</span><textarea id="content" rows="5" placeholder="請輸入公告內容，可直接貼上網址。" required></textarea></label><p class="hint">保留換行，完整的 http:// 或 https:// 網址會自動轉為連結。</p>
+<div id="articleBox" class="block" hidden><label class="field">公告內容 <span class="required">＊</span><textarea id="content" rows="5" placeholder="請輸入公告內容。" required></textarea></label><p class="hint">保留換行，不執行 HTML。網址請另填在「公告連結」。</p>
+<div class="linkEditor"><div class="linkEditorHead"><strong class="field">公告連結</strong><button type="button" class="btn" id="addLink">新增連結</button></div><p class="hint">每筆連結都要填寫連結名稱和連結網址。</p><p class="error" role="alert" id="linksError"></p><div id="linkList"></div></div>
 <div class="attachmentEditor">
   <section class="bucket" aria-labelledby="pdfHeading">
     <div class="bucketHead"><strong id="pdfHeading" class="field">PDF 附件 <span class="fileCount" id="pdfCount" role="status">0 / 10 個</span></strong>
@@ -307,17 +308,17 @@ const R='招租資訊', S='系統公告', API='API', LOCAL='後台建立', NLMA=
 const agencies=['國家住宅及都市更新中心', '新北市住宅及都市更新中心', '臺北市住宅及都市更新中心', '桃園市住宅及都市更新中心', '臺中市住宅發展工程處', '臺南市政府都市發展局', '高雄市住宅及都市更新中心', '臺東縣政府'];
 const records=[];
 function seed(kind,date,title,agency,source,url,content,enabled=true){
-  records.push({id:records.length+1,kind,date,title,agency,source,url,content,enabled,manuallyDisabled:false,files:[]});
+  records.push({id:records.length+1,kind,date,title,agency,source,url,content,enabled,links:[],files:[]});
 }
 seed(R,'2026-08-28','「保二安居」社會住宅第一梯次公開招租公告',agencies[0],API,'https://www.hurc.org.tw/hurc/docDetail?uid=292&pid=227&doc_id=1886','');
 seed(R,'2026-08-25','「新市安居」社會住宅受理申請公告',agencies[5],LOCAL,'','本次開放線上申請，請於受理期間內完成資料填寫並上傳證明文件。\n\n申請前請先確認家庭成員資料及聯絡方式，送出後可至會員專區查詢進度。');
 seed(R,'2026-08-20','「福山安居」社宅招租資格與申請須知',agencies[6],API,'https://urban-web.kcg.gov.tw/','');
-seed(R,'2026-08-15','「慈文安居」社會住宅招租說明會與預告登記資訊',agencies[3],LOCAL,'','招租說明會將介紹房型、租金及申請方式。活動場次與報名資訊請參閱桃園市住宅及都市更新中心網站。\nhttps://ohd.tycg.gov.tw/');
+seed(R,'2026-08-15','「慈文安居」社會住宅招租說明會與預告登記資訊',agencies[3],LOCAL,'','招租說明會將介紹房型、租金及申請方式。活動場次與報名資訊請參閱桃園市住宅及都市更新中心網站。\n請參閱下方連結。');
 seed(R,'2026-08-08','「萬華安居」社會住宅公開招租公告',agencies[2],LOCAL,'https://www.udd.gov.taipei/','');
 seed(R,'2026-08-01','「五谷好室 A」社會住宅候補招租公告',agencies[1],API,'https://www.planning.ntpc.gov.tw/','',false);
 seed(R,'2026-07-24','「富貴好室」社會住宅候補名冊遞補公告',agencies[1],LOCAL,'','候補名冊已更新，請登入會員專區查閱遞補結果。',false);
 seed(S,'2026-08-27','平台例行維護期間暫停線上申請服務',NLMA,LOCAL,'','平台預計於 8 月 30 日凌晨 1 時至 3 時進行例行維護，期間暫停登入及線上申請。\n\n請於維護開始前儲存尚未送出的申請資料。');
-seed(S,'2026-08-19','線上申請附件上傳功能更新說明',NLMA,LOCAL,'','上傳證明文件後，可在送出申請前預覽檔案，確認內容清晰且完整。\n相關資訊請參考 https://www.nlma.gov.tw/ 。');
+seed(S,'2026-08-19','線上申請附件上傳功能更新說明',NLMA,LOCAL,'','上傳證明文件後，可在送出申請前預覽檔案，確認內容清晰且完整。\n相關資訊請參考下方連結。');
 seed(S,'2026-08-03','會員專區登入服務已恢復正常',NLMA,LOCAL,'','會員專區已恢復服務，請重新登入後繼續操作。',false);
 // 這則公告與前台使用相同的四個示範檔，編輯時可逐檔移除或繼續追加。
 function demoAttachments(){
@@ -343,20 +344,22 @@ function demoAttachments(){
     const [header,payload]=data.split(',');
     const mime=header.slice(5,header.indexOf(';'));
     const bytes=Uint8Array.from(atob(payload),char=>char.charCodeAt(0));
-    return {type:mime==='application/pdf'?'pdf':'image',file:new File([bytes],name,{type:mime})};
+    return {type:mime==='application/pdf'?'pdf':'image',file:new File([bytes],name,{type:mime}),caption:''};
   });
 }
 records.find(r=>r.kind===S&&r.title==='線上申請附件上傳功能更新說明').files=demoAttachments();
-let category=R, original=null, draftFiles=[], toastTimer;
+records.find(r=>r.kind===S&&r.title==='線上申請附件上傳功能更新說明').links=[{name:'內政部國土管理署',url:'https://www.nlma.gov.tw/'}];
+records.find(r=>r.kind===R&&r.title==='「慈文安居」社會住宅招租說明會與預告登記資訊').links=[{name:'桃園市住宅及都市更新中心',url:'https://ohd.tycg.gov.tw/'}];
+let category=R, original=null, draftFiles=[], linkDraft=[], toastTimer;
 const localDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const modeOf=r=>r.url?'外連網址':'公告內容';
-// API 的 enabled 由原機關提供；手動停用只改平台端的獨立旗標。
+// API 公告的啟用狀態由機關透過 API 更新或取消；平台不提供手動啟停。
 const sourceStopped=r=>r.source===API&&!r.enabled;
-const visibleOnSite=r=>r.enabled&&!(r.source===API&&r.manuallyDisabled);
-const statusOf=r=>visibleOnSite(r)?'啟用':'停用';
+const visibleOnSite=r=>r.enabled;
+const statusOf=r=>r.enabled?'啟用':'停用';
 function stateLabel(r){
-  if(sourceStopped(r))return '來源停用';
-  return r.source===API&&r.manuallyDisabled?'手動停用':statusOf(r);
+  if(r.source===API)return '來源啟用';
+  return statusOf(r);
 }
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
 function icon(id){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');u.setAttribute('href','#'+id);s.setAttribute('aria-hidden','true');s.append(u);return s}
@@ -403,23 +406,14 @@ function confirmStatusChange(title,enabled,commit,warning=''){
   $('confirmStatus').showModal();$('keepStatus').focus();
 }
 function askStatus(r){
-  if(sourceStopped(r))return;
-  const next=!visibleOnSite(r);
-  const note=r.source!==API?'':next
-    ?'僅解除平台的手動停用，不會修改來源機關的公告內容。'
-    :'只在本平台下架。即使來源機關更新內容，也會維持手動停用，直到管理人員重新啟用。';
+  if(r.source!==LOCAL)return;
+  const next=!r.enabled;
   confirmStatusChange(r.title,next,()=>{
-    if(sourceStopped(r)){
-      render();$('state').focus({preventScroll:true});
-      toast('來源機關已停用公告，本次操作未生效。');return;
-    }
-    if(r.source===API)r.manuallyDisabled=!next;
-    else r.enabled=next;
-    render();
+    r.enabled=next;render();
     const current=$('toggle-'+r.id);
     (current||$('state')).focus({preventScroll:true});
-    toast('公告已'+statusOf(r)+(current?'':'，不符合目前篩選條件。'));
-  },note);
+    toast('公告已'+statusOf(r));
+  });
 }
 $('keepStatus').onclick=()=>{pendingStatus=null;$('confirmStatus').close()};
 $('confirmStatus').oncancel=()=>{pendingStatus=null};
@@ -429,18 +423,16 @@ $('applyStatus').onclick=()=>{
   pendingStatus=null;$('confirmStatus').close();commit();
 };
 function stateControl(r){
-  if(sourceStopped(r)){
-    const label=node('span',stateLabel(r),'stateLabel');
-    label.append(icon('pausedIcon'));
-    label.title='發布機關已透過 API 停用這則公告，平台無法自行啟用。';
-    label.setAttribute('aria-describedby','rule');return label;
+  if(r.source===API){
+    const label=node('span','啟用','stateLabel active');
+    label.title='公告啟用或取消由發布機關透過 API 管理。';return label;
   }
-  const enabled=visibleOnSite(r);
+  const enabled=r.enabled;
   const toggle=btn(stateLabel(r),()=>askStatus(r),'switchUI');
   toggle.id='toggle-'+r.id;toggle.setAttribute('role','switch');
   toggle.setAttribute('aria-checked',String(enabled));
   toggle.setAttribute('aria-label','啟用公告：'+r.title);
-  toggle.title=r.source===API?(enabled?'在本平台手動停用':'解除平台手動停用'):(enabled?'點選停用這則公告':'點選重新啟用這則公告');return toggle;
+  toggle.title=enabled?'點選停用這則公告':'點選重新啟用這則公告';return toggle;
 }
 let pageNumber=1,pageCount=0;
 const compactPager=matchMedia('(max-width:560px)');
@@ -534,8 +526,9 @@ function render(){
   const {q,status,src,agency,from,to,error}=appliedQuery;
   $('resultTotal').hidden=!!error;
   const rows=location.hash==='#pager-demo'?records.concat(demoRows):records;
-  const filtered=error?[]:rows.filter(r=>r.kind===category&&r.title.toLowerCase().includes(q)
-    &&(!src||src===r.source)&&(!agency||agency===r.agency)&&(!status||statusOf(r)===status)
+  const filtered=error?[]:rows.filter(r=>(r.source!==API||r.enabled)&&r.kind===category&&r.title.toLowerCase().includes(q)
+    &&(!src||src===r.source)&&(!agency||agency===r.agency)
+    &&(!status||(r.source===API?status==='啟用':statusOf(r)===status))
     &&(!from||r.date>=from)&&(!to||r.date<=to))
     .sort((a,b)=>(descending?-1:1)*a.date.localeCompare(b.date)||b.id-a.id);
   $('count').textContent=filtered.length;$('list').replaceChildren();
@@ -545,8 +538,8 @@ function render(){
     cell('date',r.date);
     cell('titleCell').append(btn(r.title,()=>view(r)));
     cell('agency',r.agency);
-    cell('source').append(node('span',r.source,r.source===API?'api':''));
-    cell('mode').append(icon(r.url?'external':'paper'),modeOf(r));
+    const sourceCell=cell('source');sourceCell.hidden=category===S;sourceCell.append(node('span',r.source,r.source===API?'api':''));
+    const modeCell=cell('mode');modeCell.hidden=category===S;modeCell.append(icon(r.url?'external':'paper'),modeOf(r));
     cell('state').append(stateControl(r));
     const actions=node('div',undefined,'rowActions');
     function addAction(label,kind,open){
@@ -559,7 +552,7 @@ function render(){
     if(r.source===LOCAL)addAction('編輯','edit',edit);
     cell('op').append(actions);$('list').append(tr);
   }
-  if(!filtered.length){const tr=node('tr'),td=node('td',error?'請先修正公告日期範圍。':'查無符合條件的公告，請調整關鍵字或篩選條件。','empty');td.colSpan=7;tr.append(td);$('list').append(tr)}
+  if(!filtered.length){const tr=node('tr'),td=node('td',error?'請先修正公告日期範圍。':'查無符合條件的公告，請調整關鍵字或篩選條件。','empty');td.colSpan=category===S?5:7;tr.append(td);$('list').append(tr)}
 }
 function reset(){
   for(const id of ['keyword','agencyFilter','source','dateFrom','dateTo','state'])$(id).value='';
@@ -575,7 +568,8 @@ function switchTab(kind){
   $('agencyQuery').hidden=!rent;$('agencyFilter').disabled=!rent;$('source').disabled=!rent;
   $('filters').classList.toggle('systemOnly',!rent);
   $('rent').setAttribute('aria-pressed',String(rent));$('system').setAttribute('aria-pressed',String(!rent));
-  $('rule').textContent=rent?'API 公告：「手動停用」可由平台解除；「來源停用」須由發布機關重新啟用。':'權責機關固定為內政部國土管理署。';reset();
+  $('rule').textContent=rent?'API 公告由發布機關透過 API 更新或取消；平台不可手動啟停。':'';
+  $('sourceHead').hidden=!rent;$('modeHead').hidden=!rent;reset();
 }
 // 只在分頁示範連結中使用額外資料，不變更一般列表的筆數。
 const demoRows=[];
@@ -586,7 +580,7 @@ function syncTabFromLocation(){
       const date=new Date(Date.UTC(2026,6,24-i)).toISOString().slice(0,10);
       demoRows.push({id:-i,kind:R,date,title:`【分頁示範】招租資訊 ${String(i).padStart(3,'0')}`,
         agency:agencies[(i-1)%agencies.length],source:LOCAL,url:'',content:'分頁功能測試資料。',
-        enabled:false,manuallyDisabled:false,files:[]});
+        enabled:false,links:[],files:[]});
     }
   }
   $('pagerExample').href=demo?'#tab-rental':'#pager-demo';
@@ -612,12 +606,13 @@ for(const agency of agencies){
 function mode(){
   const ext=category===R&&$('externalMode').checked;
   $('urlBox').hidden=!ext;$('url').disabled=!ext;$('articleBox').hidden=ext;$('content').disabled=ext;
+  $('editStatus').hidden=false;
   $('pdfError').textContent=$('imgError').textContent='';
 }
 $('externalMode').onchange=$('articleMode').onchange=mode;
 function edit(record=null){
   if(record?.source===API)return;
-  original=record;draftFiles=record?[...record.files]:[];
+  original=record;draftFiles=record?[...record.files]:[];linkDraft=record?[...(record.links||[])].map(x=>({...x})):[];
   const rent=category===R,external=rent&&(!record||!!record.url);
   $('editForm').reset();for(const id of ['title','url','content'])$(id).setCustomValidity('');
   $('editTitle').textContent=(record?'編輯':'新增')+category;
@@ -626,15 +621,16 @@ function edit(record=null){
   $('agencyLabel').htmlFor=rent?'agency':'fixed';
   $('modes').hidden=!rent;$('externalMode').checked=external;$('articleMode').checked=!external;
   $('url').value=record?.url||'';$('content').value=record?.content||'';
-  $('on').checked=record?.enabled??true;syncEditStatus();
-  mode();fileList();$('editor').showModal();$('editor').scrollTop=0;
+  $('on').checked=record?.enabled??true;
+  renderLinks();
+  mode();fileList();$('editStatus').hidden=false;syncEditStatus();$('editor').showModal();$('editor').scrollTop=0;
 }
 $('add').onclick=()=>edit();$('cancel').onclick=$('cancelX').onclick=()=>$('editor').close();
-$('editor').onclose=()=>{if($('editor').open)return;draftFiles=[];original=null;clearUrls('thumb');$('pdf').value=$('imageFile').value=''};
+$('editor').onclose=()=>{if($('editor').open)return;draftFiles=[];linkDraft=[];original=null;clearUrls('thumb');$('pdf').value=$('imageFile').value=''};
 const urls={thumb:[],viewer:[]};
 function objectUrl(file,group){const url=URL.createObjectURL(file);urls[group].push(url);return url}
 function clearUrls(group){for(const url of urls[group])URL.revokeObjectURL(url);urls[group]=[]}
-function thumbnail(file,group){const img=node('img');img.alt=file.name;img.src=objectUrl(file,group);return img}
+function thumbnail(file,group,alt=file.caption||file.name){const img=node('img');img.alt=alt;img.src=objectUrl(file,group);return img}
 const attachmentRules={
   pdf:{limit:10,mb:20,unit:'個',label:'PDF',count:'pdfCount',button:'pickPdf',error:'pdfError'},
   image:{limit:10,mb:10,unit:'張',label:'圖片',count:'imgCount',button:'pickImg',error:'imgError'}
@@ -653,20 +649,29 @@ function fileList(){
       name.setAttribute('aria-label','下載第 '+number+' 個 PDF：'+file.name);
     }
     info.append(name);
-    const remove=btn('移除',()=>{
-      draftFiles.splice(index,1);$(attachmentRules[type].error).textContent='';fileList();
-      $(type==='pdf'?'pickPdf':'pickImg').focus({preventScroll:true});
-    },'text');
+    if(type==='image'){
+      const caption=node('input');caption.type='text';caption.className='captionInput';caption.placeholder='圖說（供圖片 alt 使用）';caption.value=file.caption||'';
+      caption.setAttribute('aria-label','第 '+number+' 張圖片圖說：'+file.name);caption.oninput=()=>{file.caption=caption.value;};info.append(caption);
+    }
+    const remove=btn('移除',()=>{draftFiles.splice(index,1);$(attachmentRules[type].error).textContent='';fileList();$(type==='pdf'?'pickPdf':'pickImg').focus({preventScroll:true});},'text');
     remove.setAttribute('aria-label',`移除第 ${number} ${type==='pdf'?'個 PDF':'張圖片'}：${file.name}`);
     item.append(info,remove);$(type==='pdf'?'pdfList':'imgList').append(item);
   });
   for(const [type,rule] of Object.entries(attachmentRules)){
-    $(rule.count).textContent=`${counts[type]} / ${rule.limit} ${rule.unit}`;
-    const full=counts[type]>=rule.limit;
-    $(rule.button).disabled=full;
-    $(rule.button).title=full?'已達上限，請先移除檔案再加入。':'';
+    const count=counts[type];$(rule.count).textContent=`${count} / ${rule.limit} ${rule.unit}`;
+    const full=count>=rule.limit;$(rule.button).disabled=full;$(rule.button).title=full?'已達上限，請先移除檔案再加入。':'';
   }
 }
+function renderLinks(){
+  const box=$('linkList');box.replaceChildren();$('linksError').textContent='';
+  linkDraft.forEach((link,index)=>{
+    const row=node('div',undefined,'linkRow');
+    const nameLabel=node('label','連結名稱');const name=node('input');name.type='text';name.required=true;name.value=link.name||'';name.placeholder='例如：申請說明';name.oninput=()=>link.name=name.value;nameLabel.append(name);
+    const urlLabel=node('label','連結網址');const url=node('input');url.type='url';url.required=true;url.value=link.url||'';url.placeholder='https://';urlLabel.append(url);url.oninput=()=>link.url=url.value;
+    const remove=btn('移除',()=>{linkDraft.splice(index,1);renderLinks();},'text');remove.setAttribute('aria-label','移除連結：'+(link.name||'未命名'));row.append(nameLabel,urlLabel,remove);box.append(row);
+  });
+}
+$('addLink').onclick=()=>{linkDraft.push({name:'',url:''});renderLinks();$('linkList').lastElementChild?.querySelector('input')?.focus()};
 function receive(input,type){
   const rule=attachmentRules[type];
   let count=draftFiles.filter(item=>item.type===type).length;
@@ -679,7 +684,7 @@ function receive(input,type){
     else if(file.size>rule.mb*1024*1024)reason=`超過 ${rule.mb} MB`;
     else if(count>=rule.limit)reason=`已達 ${rule.limit} ${rule.unit}上限`;
     if(reason){errors.push(`${file.name}（${reason}）`);continue}
-    draftFiles.push({type,file});count++;
+    draftFiles.push({type,file,caption:''});count++;
   }
   input.value='';
   $(rule.error).textContent=errors.length?'未加入：'+errors.join('、')+(count>=rule.limit?'。如需替換，請先移除檔案。':''):'';
@@ -700,6 +705,9 @@ function draft(){
   $('content').setCustomValidity(ext||content?'':'請輸入公告內容。');
   if(!$('editForm').reportValidity())return null;
   if(!ext){
+    const badLink=linkDraft.find(l=>!l.name.trim()||!validUrl(l.url.trim()));
+    if(badLink){$('linksError').textContent='請填寫完整的連結名稱和 HTTP／HTTPS 連結網址。';return null;}
+    linkDraft=linkDraft.map(l=>({name:l.name.trim(),url:l.url.trim()}));
     for(const [type,rule] of Object.entries(attachmentRules)){
       if(draftFiles.filter(item=>item.type===type).length>rule.limit){
         $(rule.error).textContent=`${rule.label}最多 ${rule.limit} ${rule.unit}，請移除多出的檔案。`;
@@ -707,7 +715,7 @@ function draft(){
       }
     }
   }
-  return {id:original?.id??records.length+1,kind:category,date:$('date').value,title,agency:category===S?NLMA:$('agency').value,source:LOCAL,manuallyDisabled:false,url:ext?url:'',content:ext?'':content,files:ext?[]:[...draftFiles],enabled:$('on').checked};
+  return {id:original?.id??records.length+1,kind:category,date:$('date').value,title,agency:category===S?NLMA:$('agency').value,source:LOCAL,url:ext?url:'',content:ext?'':content,links:ext?[]:[...linkDraft],files:ext?[]:[...draftFiles],enabled:$('on').checked};
 }
 function saveRecord(r){
   if(!r)return;
@@ -717,9 +725,9 @@ function saveRecord(r){
 }
 $('editForm').onsubmit=e=>{
   e.preventDefault();const r=draft();if(!r)return;
-  const losingData=r.url?(draftFiles.length||$('content').value.trim()||original?.content):($('url').value.trim()||original?.url);
+  const losingData=r.url?(draftFiles.length||linkDraft.length||$('content').value.trim()||original?.content):($('url').value.trim()||original?.url);
   const warning=!losingData?'':r.url?'改用外連網址後，原公告內容、圖片及 PDF 附件將不再保留。':'改用公告內容後，原外連網址將不再保留。';
-  if(!original||r.enabled!==original.enabled){
+  if(!r.url&&(!original||r.enabled!==original.enabled)){
     confirmStatusChange(r.title,r.enabled,()=>saveRecord(r),warning);return;
   }
   if(warning){
@@ -730,38 +738,20 @@ $('editForm').onsubmit=e=>{
 $('abort').onclick=()=>$('confirmChange').close();
 $('accept').onclick=()=>{if(!$('confirmChange').open)return;$('confirmChange').close();saveRecord(draft())};
 function link(url){const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.title='另開新分頁';return a}
-function linkedText(text){
-  const p=node('p');let offset=0;
-  for(const match of text.matchAll(/https?:\/\/[^\s<>"`「」『』，。！？、；：（）【】]+/gi)){
-    const url=match[0].replace(/[.,;!?:'\]}]+$/g,'').replace(/\)$/,c=>match[0].includes('(')?c:'');
-    if(!validUrl(url))continue;
-    p.append(text.slice(offset,match.index),link(url));offset=match.index+url.length;
-  }
-  p.append(text.slice(offset));return p;
-}
 function view(r,editing=false){
   const article=$('article');article.replaceChildren();clearUrls('viewer');
   $('viewTitle').textContent=editing?'公告預覽':r.kind+'明細';$('back').textContent=editing?'返回編輯':'關閉';
   article.append(node('div',`${r.kind}　／　${r.source}${r.source===API?'（內容唯讀）':''}　／　${stateLabel(r)}`,'info'),node('h2',r.title),node('div',r.date+'　'+r.agency,'meta'));
-  if(sourceStopped(r)){
-    const recovery=r.manuallyDisabled?'機關重新啟用後，仍須由平台解除手動停用才會上架。':'機關重新啟用後，這則公告會自動重新上架。';
-    article.append(node('p','發布機關已透過 API 停用這則公告，平台不能自行啟用。'+recovery,'hint'));
-  }else if(r.source===API&&r.manuallyDisabled){
-    article.append(node('p','發布機關仍啟用這則公告，但平台已手動停用。請在列表解除手動停用，才能重新上架。','hint'));
-  }
+  if(sourceStopped(r))article.append(node('p','發布機關已透過 API 取消這則公告，平台不會顯示。','hint'));
   if(r.url){const a=link(r.url);a.append(icon('external'));article.append(node('strong','公告網址','field'),a)}else{
-    article.append(linkedText(r.content));
+    article.append(node('p',r.content,'content'));
+    const links=r.links||[];
+    if(links.length){article.append(node('h3','相關連結','mediaHeading'));for(const item of links){const a=node('a',undefined,'newsLink');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.append(node('strong',item.name),node('span',item.url));article.append(a);}}
     const images=r.files.filter(f=>f.type==='image'),pdfs=r.files.filter(f=>f.type==='pdf');
     if(images.length)article.append(node('h3',`公告圖片（${images.length} 張）`,'mediaHeading'));
-    for(const {file} of images){
-      const figure=node('figure');figure.append(thumbnail(file,'viewer'));article.append(figure);
-    }
+    for(const {file} of images){const figure=node('figure');figure.append(thumbnail(file,'viewer',file.caption||file.name));article.append(figure);}
     if(pdfs.length)article.append(node('h3',`附件下載（${pdfs.length} 個）`,'mediaHeading'));
-    for(const {file} of pdfs){
-      const a=node('a',undefined,'pdf');a.href=objectUrl(file,'viewer');a.download=file.name;
-      a.setAttribute('aria-label','下載 PDF：'+file.name);
-      a.append(icon('paper'),node('span',file.name));article.append(a);
-    }
+    for(const {file} of pdfs){const a=node('a',undefined,'pdf');a.href=objectUrl(file,'viewer');a.download=file.name;a.setAttribute('aria-label','下載 PDF：'+file.name);a.append(icon('paper'),node('span',file.name));article.append(a);}
   }
   $('viewer').showModal();$('viewer').scrollTop=0;
 }
